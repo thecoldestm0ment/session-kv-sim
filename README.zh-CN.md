@@ -1,10 +1,10 @@
-# agent-kv-sim
+# session-kv-sim
 
 [English](README.md) | [한국어](README.ko.md) | 简体中文
 
 **LLM agent 调用完工具回来时，只靠改进 KV cache 策略，能省下多少等待时间？**
 
-`agent-kv-sim` 把 393 个公开的 Claude Code 会话放进一个由 GPU 显存和远端 KV 存储组成的小模型里回放。你可以更换调度、淘汰和预取策略，比较首 token 时间（TTFT）的变化。只需要 Python，在 CPU 上几秒就能跑完。
+`session-kv-sim` 把 393 个公开的 Claude Code 会话放进一个由 GPU 显存和远端 KV 存储组成的小模型里回放。你可以更换调度、淘汰和预取策略，比较首 token 时间（TTFT）的变化。只需要 Python，在 CPU 上几秒就能跑完。
 
 ![会话 A 的一次往返：回答结束后，A 运行工具期间它的 KV 被挤出 L1；A 返回后先等待空间，再从 L3 读取缺失的 KV，最后输出首个 token](docs/img/overview.zh-CN.svg)
 

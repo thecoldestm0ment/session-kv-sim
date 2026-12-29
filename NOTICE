@@ -1,4 +1,4 @@
-agent-kv-sim
+session-kv-sim
 Copyright 2026 thecoldestm0ment
 
 data/turns.json is derived from the dataset semianalysisai/cc-traces-weka-062126-256k
