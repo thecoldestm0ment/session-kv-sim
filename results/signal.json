@@ -1,0 +1,2522 @@
+[
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "none",
+   "sched": "lpm",
+   "name": "lpm",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 7,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 50.08079259098191,
+   "ttft_p50": 7.818639140571577,
+   "ttft_p95": 220.12340554973343,
+   "ttft_p99": 324.7531752228606,
+   "ttft_max": 583.5058119679743,
+   "first_turn_ttft_mean": 143.13411532116004,
+   "late_share": 0.4225429271499475,
+   "stall_mean": 1.9084539606668012,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1101807225,
+   "spilled_tokens": 237568,
+   "output_tokens_per_s": 300.60745591751794
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "oracle",
+   "sched": "lpm",
+   "name": "lpm+oracle_prefetch",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 7,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 49.28347929757894,
+   "ttft_p50": 7.530908443412045,
+   "ttft_p95": 254.98101855451387,
+   "ttft_p99": 396.3118715154051,
+   "ttft_max": 667.6808826902852,
+   "first_turn_ttft_mean": 189.13467136181492,
+   "late_share": 0.42549192149547815,
+   "stall_mean": 1.9219520896549196,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1333854015,
+   "spilled_tokens": 212992,
+   "output_tokens_per_s": 301.30641638864057
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint0.2",
+   "sched": "lpm",
+   "name": "lpm+hint0.2",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 7,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 49.79441702579752,
+   "ttft_p50": 7.575929490292765,
+   "ttft_p95": 261.64587877485974,
+   "ttft_p99": 386.75578709030015,
+   "ttft_max": 785.0184828708552,
+   "first_turn_ttft_mean": 196.0650707944145,
+   "late_share": 0.4258296376166763,
+   "stall_mean": 1.9199242355102464,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1130674433,
+   "spilled_tokens": 241664,
+   "output_tokens_per_s": 301.0578168405431
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint0.5",
+   "sched": "lpm",
+   "name": "lpm+hint0.5",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 7,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 49.48368422352297,
+   "ttft_p50": 7.51798600226175,
+   "ttft_p95": 252.24252442516445,
+   "ttft_p99": 393.46990964113684,
+   "ttft_max": 679.4151711634404,
+   "first_turn_ttft_mean": 181.4963214257716,
+   "late_share": 0.42404589458603476,
+   "stall_mean": 1.9110095022526938,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1145088012,
+   "spilled_tokens": 253952,
+   "output_tokens_per_s": 301.301546232858
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint1",
+   "sched": "lpm",
+   "name": "lpm+hint1",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 7,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 49.19911339716751,
+   "ttft_p50": 7.4582425508706365,
+   "ttft_p95": 259.10248882290034,
+   "ttft_p99": 386.75136629026383,
+   "ttft_max": 631.9594664959841,
+   "first_turn_ttft_mean": 174.35259296371203,
+   "late_share": 0.4218499229435246,
+   "stall_mean": 1.9017026372397796,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1165546140,
+   "spilled_tokens": 258048,
+   "output_tokens_per_s": 301.32209115849366
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint2",
+   "sched": "lpm",
+   "name": "lpm+hint2",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 7,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 49.08056383598256,
+   "ttft_p50": 7.371053257142194,
+   "ttft_p95": 260.3107764936867,
+   "ttft_p99": 377.0317142400163,
+   "ttft_max": 753.2350970879984,
+   "first_turn_ttft_mean": 181.29272463605122,
+   "late_share": 0.42298207246716624,
+   "stall_mean": 1.9054519557501952,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1212866410,
+   "spilled_tokens": 274432,
+   "output_tokens_per_s": 302.09971830773367
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint5",
+   "sched": "lpm",
+   "name": "lpm+hint5",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 7,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 49.312556890322135,
+   "ttft_p50": 7.412261842153384,
+   "ttft_p95": 256.7688601601403,
+   "ttft_p99": 379.23346244572167,
+   "ttft_max": 531.6084370377266,
+   "first_turn_ttft_mean": 181.6604754286464,
+   "late_share": 0.4241303577478227,
+   "stall_mean": 1.912618118903819,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1289915983,
+   "spilled_tokens": 229376,
+   "output_tokens_per_s": 302.07252526249704
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "none",
+   "sched": "lpm",
+   "name": "lpm",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 7,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 50.325802666482275,
+   "ttft_p50": 8.149010660592467,
+   "ttft_p95": 224.12939809828094,
+   "ttft_p99": 327.3256743497077,
+   "ttft_max": 586.4755300571851,
+   "first_turn_ttft_mean": 145.03711419291017,
+   "late_share": 0.4284732019280336,
+   "stall_mean": 1.9368257947594636,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1117270789,
+   "spilled_tokens": 258048,
+   "output_tokens_per_s": 300.0362571106187
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "oracle",
+   "sched": "lpm",
+   "name": "lpm+oracle_prefetch",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 7,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 49.47839388278437,
+   "ttft_p50": 7.503900856536347,
+   "ttft_p95": 249.90979731197876,
+   "ttft_p99": 379.0576779995754,
+   "ttft_max": 692.7544212756329,
+   "first_turn_ttft_mean": 179.4226322426463,
+   "late_share": 0.4271265329318149,
+   "stall_mean": 1.9302945404059029,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1343649901,
+   "spilled_tokens": 258048,
+   "output_tokens_per_s": 300.5040320781581
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint0.2",
+   "sched": "lpm",
+   "name": "lpm+hint0.2",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 7,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 49.366946804896294,
+   "ttft_p50": 7.535059967980487,
+   "ttft_p95": 251.85846322282305,
+   "ttft_p99": 387.1122156342899,
+   "ttft_max": 672.5027623954229,
+   "first_turn_ttft_mean": 182.97107510654362,
+   "late_share": 0.42416968604295363,
+   "stall_mean": 1.915134831202471,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1127159592,
+   "spilled_tokens": 278528,
+   "output_tokens_per_s": 300.04762856596733
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint0.5",
+   "sched": "lpm",
+   "name": "lpm+hint0.5",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 7,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 48.86936381346943,
+   "ttft_p50": 7.60004519316135,
+   "ttft_p95": 256.35982926633733,
+   "ttft_p99": 389.5277254582761,
+   "ttft_max": 750.1023556205764,
+   "first_turn_ttft_mean": 182.13965086742067,
+   "late_share": 0.4276585017079796,
+   "stall_mean": 1.9305998553671855,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1155225495,
+   "spilled_tokens": 233472,
+   "output_tokens_per_s": 300.4237938574981
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint1",
+   "sched": "lpm",
+   "name": "lpm+hint1",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 7,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 49.40036624095638,
+   "ttft_p50": 7.747572525724536,
+   "ttft_p95": 251.62186733714225,
+   "ttft_p99": 378.1825663908603,
+   "ttft_max": 688.6518061897004,
+   "first_turn_ttft_mean": 186.42832273326988,
+   "late_share": 0.428766970881671,
+   "stall_mean": 1.9332392558278348,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1181879845,
+   "spilled_tokens": 217088,
+   "output_tokens_per_s": 300.72836760870155
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint2",
+   "sched": "lpm",
+   "name": "lpm+hint2",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 7,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 49.505789279559416,
+   "ttft_p50": 7.786423058285436,
+   "ttft_p95": 253.33450426514537,
+   "ttft_p99": 378.54312895085604,
+   "ttft_max": 620.9737585005641,
+   "first_turn_ttft_mean": 183.48079142021876,
+   "late_share": 0.4287991772007229,
+   "stall_mean": 1.9332956474851282,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1229153591,
+   "spilled_tokens": 241664,
+   "output_tokens_per_s": 300.4329855262273
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint5",
+   "sched": "lpm",
+   "name": "lpm+hint5",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 7,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 48.97126434618765,
+   "ttft_p50": 7.504220735998388,
+   "ttft_p95": 250.57825634743494,
+   "ttft_p99": 375.37836569598585,
+   "ttft_max": 630.9078624000103,
+   "first_turn_ttft_mean": 190.76442201153273,
+   "late_share": 0.4255456160792255,
+   "stall_mean": 1.9195158243904513,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1300340783,
+   "spilled_tokens": 237568,
+   "output_tokens_per_s": 300.6845908073121
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "none",
+   "sched": "lpm",
+   "name": "lpm",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 7,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 48.63536372261203,
+   "ttft_p50": 7.910393782851315,
+   "ttft_p95": 216.06479111314366,
+   "ttft_p99": 313.23972237709677,
+   "ttft_max": 632.0297083154264,
+   "first_turn_ttft_mean": 143.68054347933733,
+   "late_share": 0.4247842982740248,
+   "stall_mean": 1.9168495735779731,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1107651741,
+   "spilled_tokens": 126976,
+   "output_tokens_per_s": 301.85811092518355
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "oracle",
+   "sched": "lpm",
+   "name": "lpm+oracle_prefetch",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 7,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 47.7485737297535,
+   "ttft_p50": 7.40401838998514,
+   "ttft_p95": 236.0691221247962,
+   "ttft_p99": 357.37868919223547,
+   "ttft_max": 727.0780345965686,
+   "first_turn_ttft_mean": 168.30444979291798,
+   "late_share": 0.42577339160829636,
+   "stall_mean": 1.9246976738334636,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1326070672,
+   "spilled_tokens": 176128,
+   "output_tokens_per_s": 301.5047697993947
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint0.2",
+   "sched": "lpm",
+   "name": "lpm+hint0.2",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 7,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 48.39305150609538,
+   "ttft_p50": 7.490906861712574,
+   "ttft_p95": 245.38627206399542,
+   "ttft_p99": 378.4870251977118,
+   "ttft_max": 812.3721101440001,
+   "first_turn_ttft_mean": 175.41507907904847,
+   "late_share": 0.42704263198083586,
+   "stall_mean": 1.9272808800720118,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1133936239,
+   "spilled_tokens": 208896,
+   "output_tokens_per_s": 301.57839465472796
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint0.5",
+   "sched": "lpm",
+   "name": "lpm+hint0.5",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 7,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 47.82995882374378,
+   "ttft_p50": 7.407373906280554,
+   "ttft_p95": 253.98769820343114,
+   "ttft_p99": 378.3922057050804,
+   "ttft_max": 624.3334407040056,
+   "first_turn_ttft_mean": 184.29902197678138,
+   "late_share": 0.42537110561404784,
+   "stall_mean": 1.9186055749734423,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1147934815,
+   "spilled_tokens": 155648,
+   "output_tokens_per_s": 301.13702398549776
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint1",
+   "sched": "lpm",
+   "name": "lpm+hint1",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 7,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 47.941934349421956,
+   "ttft_p50": 7.441516105158371,
+   "ttft_p95": 249.4926374765637,
+   "ttft_p99": 352.58850653257105,
+   "ttft_max": 548.149727277716,
+   "first_turn_ttft_mean": 172.2870721159021,
+   "late_share": 0.4257017691726434,
+   "stall_mean": 1.9193589439171208,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1172706723,
+   "spilled_tokens": 200704,
+   "output_tokens_per_s": 301.42227464560534
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint2",
+   "sched": "lpm",
+   "name": "lpm+hint2",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 7,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 47.90331531747976,
+   "ttft_p50": 7.59611714741186,
+   "ttft_p95": 246.99782403658173,
+   "ttft_p99": 368.94567654398634,
+   "ttft_max": 650.7662753554259,
+   "first_turn_ttft_mean": 178.84347073244126,
+   "late_share": 0.424183661161703,
+   "stall_mean": 1.9135104050408662,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1213417516,
+   "spilled_tokens": 192512,
+   "output_tokens_per_s": 302.14151615989937
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint5",
+   "sched": "lpm",
+   "name": "lpm+hint5",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 7,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 47.685820659135246,
+   "ttft_p50": 7.480741211351415,
+   "ttft_p95": 239.0158196391858,
+   "ttft_p99": 376.97255950627004,
+   "ttft_max": 725.6562159360001,
+   "first_turn_ttft_mean": 173.1567198597022,
+   "late_share": 0.42643303516105974,
+   "stall_mean": 1.9244038576926876,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1293663032,
+   "spilled_tokens": 155648,
+   "output_tokens_per_s": 301.6686361322576
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "none",
+   "sched": "lpm",
+   "name": "lpm",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 25,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 39.20509220340362,
+   "ttft_p50": 10.871999999999389,
+   "ttft_p95": 144.3195147801598,
+   "ttft_p99": 215.38646189057545,
+   "ttft_max": 366.39341156350565,
+   "first_turn_ttft_mean": 85.70165536315741,
+   "late_share": 0.6232682096966978,
+   "stall_mean": 0.6697114763226801,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1625211008,
+   "spilled_tokens": 356352,
+   "output_tokens_per_s": 332.63425621204203
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "oracle",
+   "sched": "lpm",
+   "name": "lpm+oracle_prefetch",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 25,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 38.5947777081103,
+   "ttft_p50": 7.358498449932085,
+   "ttft_p95": 174.22074555447762,
+   "ttft_p99": 260.16117852726893,
+   "ttft_max": 502.3182669824,
+   "first_turn_ttft_mean": 110.91158973232642,
+   "late_share": 0.6157669269356539,
+   "stall_mean": 0.6579458596672058,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 2037848700,
+   "spilled_tokens": 491520,
+   "output_tokens_per_s": 333.1150964991866
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint0.2",
+   "sched": "lpm",
+   "name": "lpm+hint0.2",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 25,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 38.93281792039188,
+   "ttft_p50": 7.376286141440687,
+   "ttft_p95": 184.2829441971262,
+   "ttft_p99": 274.6205021721689,
+   "ttft_max": 440.42264610049097,
+   "first_turn_ttft_mean": 110.41297807160808,
+   "late_share": 0.6172360251972545,
+   "stall_mean": 0.659322885413328,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1727037000,
+   "spilled_tokens": 466944,
+   "output_tokens_per_s": 332.9783713116973
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint0.5",
+   "sched": "lpm",
+   "name": "lpm+hint0.5",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 25,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 38.90869704377086,
+   "ttft_p50": 7.311413286384777,
+   "ttft_p95": 182.93687601152487,
+   "ttft_p99": 288.3879281792033,
+   "ttft_max": 444.1008418841375,
+   "first_turn_ttft_mean": 106.45105277597821,
+   "late_share": 0.618520168374728,
+   "stall_mean": 0.6567666129531913,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1853585272,
+   "spilled_tokens": 405504,
+   "output_tokens_per_s": 333.01190279756906
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint1",
+   "sched": "lpm",
+   "name": "lpm+hint1",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 25,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 38.39144460847709,
+   "ttft_p50": 7.097110517755937,
+   "ttft_p95": 176.64864952320022,
+   "ttft_p99": 277.1761974451183,
+   "ttft_max": 539.3318050175967,
+   "first_turn_ttft_mean": 108.56120403413001,
+   "late_share": 0.6067273621530275,
+   "stall_mean": 0.6441955051581257,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1946797404,
+   "spilled_tokens": 389120,
+   "output_tokens_per_s": 333.6694193163216
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint2",
+   "sched": "lpm",
+   "name": "lpm+hint2",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 25,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 38.44418377491847,
+   "ttft_p50": 7.221607170560674,
+   "ttft_p95": 175.66071631097293,
+   "ttft_p99": 272.07828204799443,
+   "ttft_max": 524.9893589632193,
+   "first_turn_ttft_mean": 107.11650990613751,
+   "late_share": 0.6101710448688957,
+   "stall_mean": 0.6483206415704804,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 2034136946,
+   "spilled_tokens": 385024,
+   "output_tokens_per_s": 332.6026916117053
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint5",
+   "sched": "lpm",
+   "name": "lpm+hint5",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 25,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 39.536054841388534,
+   "ttft_p50": 8.265000000003056,
+   "ttft_p95": 170.9318788326491,
+   "ttft_p99": 255.55019846909272,
+   "ttft_max": 431.41467835647927,
+   "first_turn_ttft_mean": 98.01632888321386,
+   "late_share": 0.6362342831475627,
+   "stall_mean": 0.6846727427706746,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 2111674120,
+   "spilled_tokens": 262144,
+   "output_tokens_per_s": 331.5725863450423
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "none",
+   "sched": "lpm",
+   "name": "lpm",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 25,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 39.424762302595546,
+   "ttft_p50": 11.118240314879586,
+   "ttft_p95": 153.2552679091168,
+   "ttft_p99": 219.8088661119982,
+   "ttft_max": 325.0219885106999,
+   "first_turn_ttft_mean": 90.00465558436665,
+   "late_share": 0.6237742864791641,
+   "stall_mean": 0.6708662362922624,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1626530635,
+   "spilled_tokens": 360448,
+   "output_tokens_per_s": 330.50020193260764
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "oracle",
+   "sched": "lpm",
+   "name": "lpm+oracle_prefetch",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 25,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 38.783280138322496,
+   "ttft_p50": 7.511978317841567,
+   "ttft_p95": 177.22245923829178,
+   "ttft_p99": 254.85125585665082,
+   "ttft_max": 457.0113911013759,
+   "first_turn_ttft_mean": 116.7661229183323,
+   "late_share": 0.6179539005207229,
+   "stall_mean": 0.661914566553802,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 2042787085,
+   "spilled_tokens": 385024,
+   "output_tokens_per_s": 331.36091765427614
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint0.2",
+   "sched": "lpm",
+   "name": "lpm+hint0.2",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 25,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 39.02489308741228,
+   "ttft_p50": 7.720747809278691,
+   "ttft_p95": 179.13610663170402,
+   "ttft_p99": 280.70107027707854,
+   "ttft_max": 493.6836093389138,
+   "first_turn_ttft_mean": 116.18858605566264,
+   "late_share": 0.6254438366711239,
+   "stall_mean": 0.6672998663038862,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1745902733,
+   "spilled_tokens": 323584,
+   "output_tokens_per_s": 331.03910340016006
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint0.5",
+   "sched": "lpm",
+   "name": "lpm+hint0.5",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 25,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 39.005025360977605,
+   "ttft_p50": 7.675190932422993,
+   "ttft_p95": 178.69737412354152,
+   "ttft_p99": 281.34420254461656,
+   "ttft_max": 640.0840753203238,
+   "first_turn_ttft_mean": 114.98580839957563,
+   "late_share": 0.6181873303718717,
+   "stall_mean": 0.6583356927252851,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1852665980,
+   "spilled_tokens": 491520,
+   "output_tokens_per_s": 331.1073540167802
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint1",
+   "sched": "lpm",
+   "name": "lpm+hint1",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 25,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 38.98497825816001,
+   "ttft_p50": 7.122242705918325,
+   "ttft_p95": 181.35777309699915,
+   "ttft_p99": 272.56439538944414,
+   "ttft_max": 615.1113141120004,
+   "first_turn_ttft_mean": 114.9750444661501,
+   "late_share": 0.6054185833274285,
+   "stall_mean": 0.6422765224135704,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1937866912,
+   "spilled_tokens": 405504,
+   "output_tokens_per_s": 331.44430703785775
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint2",
+   "sched": "lpm",
+   "name": "lpm+hint2",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 25,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 39.19592183554132,
+   "ttft_p50": 7.822806023678822,
+   "ttft_p95": 173.26746041094884,
+   "ttft_p99": 273.9142620774237,
+   "ttft_max": 517.1983853081638,
+   "first_turn_ttft_mean": 106.1727291093142,
+   "late_share": 0.6197553957603298,
+   "stall_mean": 0.6623769010102225,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 2053473130,
+   "spilled_tokens": 397312,
+   "output_tokens_per_s": 331.85292918252776
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint5",
+   "sched": "lpm",
+   "name": "lpm+hint5",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 25,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 39.576658006774,
+   "ttft_p50": 8.587411287047871,
+   "ttft_p95": 172.81047602944454,
+   "ttft_p99": 262.4049029504022,
+   "ttft_max": 388.96634445819655,
+   "first_turn_ttft_mean": 95.4279071888158,
+   "late_share": 0.6386006802146391,
+   "stall_mean": 0.686323724818861,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 2107982361,
+   "spilled_tokens": 434176,
+   "output_tokens_per_s": 330.6323024917198
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "none",
+   "sched": "lpm",
+   "name": "lpm",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 25,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 37.6947535317113,
+   "ttft_p50": 10.43772132351296,
+   "ttft_p95": 149.02076988928457,
+   "ttft_p99": 213.24466057728387,
+   "ttft_max": 322.24898940415915,
+   "first_turn_ttft_mean": 78.6986373186117,
+   "late_share": 0.6247121112498637,
+   "stall_mean": 0.6748423672562825,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1628976072,
+   "spilled_tokens": 266240,
+   "output_tokens_per_s": 331.60566760884547
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "oracle",
+   "sched": "lpm",
+   "name": "lpm+oracle_prefetch",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 25,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 37.134980389254764,
+   "ttft_p50": 7.299796501727542,
+   "ttft_p95": 170.43484826622444,
+   "ttft_p99": 291.72166165147246,
+   "ttft_max": 583.4069529559183,
+   "first_turn_ttft_mean": 103.86912047412184,
+   "late_share": 0.615011028750611,
+   "stall_mean": 0.6582053606780643,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 2043849882,
+   "spilled_tokens": 372736,
+   "output_tokens_per_s": 332.3885967797686
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint0.2",
+   "sched": "lpm",
+   "name": "lpm+hint0.2",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 25,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 37.01109390609874,
+   "ttft_p50": 7.163747330563638,
+   "ttft_p95": 172.04265790462523,
+   "ttft_p99": 263.3108303615809,
+   "ttft_max": 487.13202659327544,
+   "first_turn_ttft_mean": 108.28657268990153,
+   "late_share": 0.616809837957131,
+   "stall_mean": 0.6590345205360584,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1722314258,
+   "spilled_tokens": 262144,
+   "output_tokens_per_s": 331.6138828092852
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint0.5",
+   "sched": "lpm",
+   "name": "lpm+hint0.5",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 25,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 37.021194988996626,
+   "ttft_p50": 7.193858112004818,
+   "ttft_p95": 173.66576624640584,
+   "ttft_p99": 269.7503707084543,
+   "ttft_max": 554.0150202137811,
+   "first_turn_ttft_mean": 114.9621138210087,
+   "late_share": 0.617159644678719,
+   "stall_mean": 0.656285711355784,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1852234515,
+   "spilled_tokens": 278528,
+   "output_tokens_per_s": 332.57076727852893
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint1",
+   "sched": "lpm",
+   "name": "lpm+hint1",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 25,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 37.0444853456652,
+   "ttft_p50": 7.2232118092651945,
+   "ttft_p95": 172.92051736573558,
+   "ttft_p99": 275.96892785665113,
+   "ttft_max": 530.7233838515094,
+   "first_turn_ttft_mean": 103.88216334593145,
+   "late_share": 0.6110563178854596,
+   "stall_mean": 0.6488648628252834,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1948859127,
+   "spilled_tokens": 274432,
+   "output_tokens_per_s": 332.9196730436437
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint2",
+   "sched": "lpm",
+   "name": "lpm+hint2",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 25,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 37.52008453486203,
+   "ttft_p50": 7.336495846398975,
+   "ttft_p95": 176.77756578307162,
+   "ttft_p99": 266.8344808959755,
+   "ttft_max": 602.9266373222817,
+   "first_turn_ttft_mean": 101.96722373127068,
+   "late_share": 0.6134760268034134,
+   "stall_mean": 0.6553055375696037,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 2033097712,
+   "spilled_tokens": 323584,
+   "output_tokens_per_s": 332.6664423748864
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint5",
+   "sched": "lpm",
+   "name": "lpm+hint5",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 25,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 38.053474562142476,
+   "ttft_p50": 8.212296808967949,
+   "ttft_p95": 167.40132994044689,
+   "ttft_p99": 256.07680097532284,
+   "ttft_max": 452.8236407372606,
+   "first_turn_ttft_mean": 95.06860143050027,
+   "late_share": 0.639576602629388,
+   "stall_mean": 0.685645638438611,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 2114652070,
+   "spilled_tokens": 327680,
+   "output_tokens_per_s": 332.24754888424457
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "none",
+   "sched": "lpm",
+   "name": "lpm",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 7,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 5.858300928119888,
+   "ttft_p50": 2.52948266970634,
+   "ttft_p95": 23.735293074285437,
+   "ttft_p99": 43.53410917487054,
+   "ttft_max": 103.96073471999625,
+   "first_turn_ttft_mean": 11.013951221998234,
+   "late_share": 0.15229297087813665,
+   "stall_mean": 0.6924363077563211,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 397113488,
+   "spilled_tokens": 0,
+   "output_tokens_per_s": 458.7104107329963
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "oracle",
+   "sched": "lpm",
+   "name": "lpm+oracle_prefetch",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 7,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 4.485147611310091,
+   "ttft_p50": 0.8329224228582461,
+   "ttft_p95": 20.11647499341416,
+   "ttft_p99": 35.578122592982254,
+   "ttft_max": 134.13904819367235,
+   "first_turn_ttft_mean": 8.786944205464069,
+   "late_share": 0.07712180729302132,
+   "stall_mean": 0.3430095041279779,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 517155834,
+   "spilled_tokens": 4096,
+   "output_tokens_per_s": 465.43055899988065
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint0.2",
+   "sched": "lpm",
+   "name": "lpm+hint0.2",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 7,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 5.715813846122715,
+   "ttft_p50": 2.445102043377119,
+   "ttft_p95": 22.772501549807203,
+   "ttft_p99": 43.963579711984494,
+   "ttft_max": 131.25603178971505,
+   "first_turn_ttft_mean": 11.183518670471603,
+   "late_share": 0.14731959155226731,
+   "stall_mean": 0.6676729419532411,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 396873845,
+   "spilled_tokens": 4096,
+   "output_tokens_per_s": 458.958392760811
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint0.5",
+   "sched": "lpm",
+   "name": "lpm+hint0.5",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 7,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 5.647714530920374,
+   "ttft_p50": 2.320178185145778,
+   "ttft_p95": 22.51500000001397,
+   "ttft_p99": 44.411720502852404,
+   "ttft_max": 145.48877076118515,
+   "first_turn_ttft_mean": 10.90752760713235,
+   "late_share": 0.1438622673625363,
+   "stall_mean": 0.6504782010653297,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 403418591,
+   "spilled_tokens": 8192,
+   "output_tokens_per_s": 459.22974177749535
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint1",
+   "sched": "lpm",
+   "name": "lpm+hint1",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 7,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 5.54999654633572,
+   "ttft_p50": 2.110000000000582,
+   "ttft_p95": 22.20474007771918,
+   "ttft_p99": 42.03133318399341,
+   "ttft_max": 140.64592307200292,
+   "first_turn_ttft_mean": 11.91200814370789,
+   "late_share": 0.13669716403871285,
+   "stall_mean": 0.615099816591538,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 408878195,
+   "spilled_tokens": 12288,
+   "output_tokens_per_s": 460.08376049805173
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint2",
+   "sched": "lpm",
+   "name": "lpm+hint2",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 7,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 5.213151911620402,
+   "ttft_p50": 1.797999999998865,
+   "ttft_p95": 21.53899999999703,
+   "ttft_p99": 41.048645385155396,
+   "ttft_max": 137.5319328639889,
+   "first_turn_ttft_mean": 10.949074769771586,
+   "late_share": 0.12077651631921414,
+   "stall_mean": 0.5446562065910548,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 423203182,
+   "spilled_tokens": 4096,
+   "output_tokens_per_s": 461.6689301526802
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint5",
+   "sched": "lpm",
+   "name": "lpm+hint5",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 7,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 4.833590803555497,
+   "ttft_p50": 1.149053860703134,
+   "ttft_p95": 21.53553194021515,
+   "ttft_p99": 39.44006376226207,
+   "ttft_max": 117.28254412789465,
+   "first_turn_ttft_mean": 8.90805751506497,
+   "late_share": 0.09250439587492569,
+   "stall_mean": 0.4095114282053001,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 476243788,
+   "spilled_tokens": 8192,
+   "output_tokens_per_s": 464.13673254716934
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "none",
+   "sched": "lpm",
+   "name": "lpm",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 7,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 5.823955675482747,
+   "ttft_p50": 2.514961133703764,
+   "ttft_p95": 23.40302240913843,
+   "ttft_p99": 42.49499999999534,
+   "ttft_max": 119.99268999313063,
+   "first_turn_ttft_mean": 11.90060997643822,
+   "late_share": 0.14720939018022874,
+   "stall_mean": 0.6697663413648551,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 383857732,
+   "spilled_tokens": 8192,
+   "output_tokens_per_s": 466.63944771297895
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "oracle",
+   "sched": "lpm",
+   "name": "lpm+oracle_prefetch",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 7,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 4.402847207422709,
+   "ttft_p50": 0.8045819649778423,
+   "ttft_p95": 20.08815173484618,
+   "ttft_p99": 35.00093919996834,
+   "ttft_max": 133.99595774166846,
+   "first_turn_ttft_mean": 9.233253016650034,
+   "late_share": 0.0679354145998069,
+   "stall_mean": 0.30151368378008536,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 498208368,
+   "spilled_tokens": 12288,
+   "output_tokens_per_s": 474.2287584120118
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint0.2",
+   "sched": "lpm",
+   "name": "lpm+hint0.2",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 7,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 5.641264798778044,
+   "ttft_p50": 2.3681757897120406,
+   "ttft_p95": 22.157999999997628,
+   "ttft_p99": 42.04969830386108,
+   "ttft_max": 145.6657565257192,
+   "first_turn_ttft_mean": 12.450708329280639,
+   "late_share": 0.14175285854360029,
+   "stall_mean": 0.6426457916742914,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 382424411,
+   "spilled_tokens": 8192,
+   "output_tokens_per_s": 467.2806277480328
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint0.5",
+   "sched": "lpm",
+   "name": "lpm+hint0.5",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 7,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 5.436490061797622,
+   "ttft_p50": 2.1987350308554596,
+   "ttft_p95": 21.79682777601556,
+   "ttft_p99": 40.402350290292816,
+   "ttft_max": 119.27186936685757,
+   "first_turn_ttft_mean": 12.573197666921514,
+   "late_share": 0.13584020098252544,
+   "stall_mean": 0.6145669218628813,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 383756457,
+   "spilled_tokens": 4096,
+   "output_tokens_per_s": 468.2365455251943
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint1",
+   "sched": "lpm",
+   "name": "lpm+hint1",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 7,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 5.368400764295139,
+   "ttft_p50": 2.1047237302736903,
+   "ttft_p95": 21.623685257123725,
+   "ttft_p99": 39.008409737129114,
+   "ttft_max": 127.59848159086687,
+   "first_turn_ttft_mean": 14.363062004313301,
+   "late_share": 0.13218489882009424,
+   "stall_mean": 0.5958992606583075,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 398962127,
+   "spilled_tokens": 0,
+   "output_tokens_per_s": 468.45074726000695
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint2",
+   "sched": "lpm",
+   "name": "lpm+hint2",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 7,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 5.015281815102547,
+   "ttft_p50": 1.751536420553748,
+   "ttft_p95": 20.761052891361032,
+   "ttft_p99": 36.844284763425094,
+   "ttft_max": 100.75681277256808,
+   "first_turn_ttft_mean": 12.372433699162649,
+   "late_share": 0.11527570463713807,
+   "stall_mean": 0.5206346635304587,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 411396716,
+   "spilled_tokens": 0,
+   "output_tokens_per_s": 470.7061839148774
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint5",
+   "sched": "lpm",
+   "name": "lpm+hint5",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 7,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 4.563880760376729,
+   "ttft_p50": 1.0109993691185082,
+   "ttft_p95": 20.541602550802054,
+   "ttft_p99": 34.807000000007974,
+   "ttft_max": 101.80546230856453,
+   "first_turn_ttft_mean": 11.22869738648083,
+   "late_share": 0.08170393391589152,
+   "stall_mean": 0.3620604699810805,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 451039307,
+   "spilled_tokens": 0,
+   "output_tokens_per_s": 473.104850145275
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "none",
+   "sched": "lpm",
+   "name": "lpm",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 7,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 5.831503666227103,
+   "ttft_p50": 2.581400703988038,
+   "ttft_p95": 23.093516516586533,
+   "ttft_p99": 44.80706160457703,
+   "ttft_max": 116.01498895545228,
+   "first_turn_ttft_mean": 11.688665021593888,
+   "late_share": 0.14835378677220715,
+   "stall_mean": 0.6755828907998269,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 386841818,
+   "spilled_tokens": 4096,
+   "output_tokens_per_s": 464.5424088725124
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "oracle",
+   "sched": "lpm",
+   "name": "lpm+oracle_prefetch",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 7,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 4.384617318687239,
+   "ttft_p50": 0.8300000000017462,
+   "ttft_p95": 19.664006180579236,
+   "ttft_p99": 35.588341673974355,
+   "ttft_max": 118.50440219430311,
+   "first_turn_ttft_mean": 9.733645745937377,
+   "late_share": 0.06826451961493225,
+   "stall_mean": 0.30250734505741067,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 501446709,
+   "spilled_tokens": 8192,
+   "output_tokens_per_s": 472.8424845904684
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint0.2",
+   "sched": "lpm",
+   "name": "lpm+hint0.2",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 7,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 5.63069612035181,
+   "ttft_p50": 2.4700000000002547,
+   "ttft_p95": 21.911750866274815,
+   "ttft_p99": 41.97024400452938,
+   "ttft_max": 140.46065906281729,
+   "first_turn_ttft_mean": 14.885251927475668,
+   "late_share": 0.1450882627557763,
+   "stall_mean": 0.6576141193225422,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 390882398,
+   "spilled_tokens": 8192,
+   "output_tokens_per_s": 465.53911398591885
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint0.5",
+   "sched": "lpm",
+   "name": "lpm+hint0.5",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 7,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 5.543513415847684,
+   "ttft_p50": 2.307602313143434,
+   "ttft_p95": 22.07800000000134,
+   "ttft_p99": 41.38281308342266,
+   "ttft_max": 175.6262181669008,
+   "first_turn_ttft_mean": 13.49293552787169,
+   "late_share": 0.14132882120374585,
+   "stall_mean": 0.6399870145253787,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 397041907,
+   "spilled_tokens": 24576,
+   "output_tokens_per_s": 465.9786093505505
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint1",
+   "sched": "lpm",
+   "name": "lpm+hint1",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 7,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 5.431286132767094,
+   "ttft_p50": 2.1515683474390244,
+   "ttft_p95": 21.478000000002794,
+   "ttft_p99": 40.482149567993474,
+   "ttft_max": 174.0000286079976,
+   "first_turn_ttft_mean": 13.877834595471622,
+   "late_share": 0.13189220136509264,
+   "stall_mean": 0.5952689885152349,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 396828328,
+   "spilled_tokens": 0,
+   "output_tokens_per_s": 466.4433164046714
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint2",
+   "sched": "lpm",
+   "name": "lpm+hint2",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 7,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 5.087969783957801,
+   "ttft_p50": 1.808178230858175,
+   "ttft_p95": 20.95947480664472,
+   "ttft_p99": 40.40433023999503,
+   "ttft_max": 167.3141365302863,
+   "first_turn_ttft_mean": 12.188912399949112,
+   "late_share": 0.11632576946518323,
+   "stall_mean": 0.5258930903734952,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 413129661,
+   "spilled_tokens": 8192,
+   "output_tokens_per_s": 468.2231168227708
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint5",
+   "sched": "lpm",
+   "name": "lpm+hint5",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 7,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 4.629400919088071,
+   "ttft_p50": 1.1790963108178403,
+   "ttft_p95": 20.21708674742331,
+   "ttft_p99": 35.92544589714362,
+   "ttft_max": 163.06512243200132,
+   "first_turn_ttft_mean": 10.4218660834364,
+   "late_share": 0.08706775177453674,
+   "stall_mean": 0.38678837483327033,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 461528368,
+   "spilled_tokens": 12288,
+   "output_tokens_per_s": 471.46089683168395
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "none",
+   "sched": "lpm",
+   "name": "lpm",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 25,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 3.8015158472527792,
+   "ttft_p50": 0.7530977816932136,
+   "ttft_p95": 19.04989617150204,
+   "ttft_p99": 30.083058127358527,
+   "ttft_max": 79.92607026683982,
+   "first_turn_ttft_mean": 5.711493733783812,
+   "late_share": 0.1724653240338276,
+   "stall_mean": 0.19017042815044197,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 449714166,
+   "spilled_tokens": 36864,
+   "output_tokens_per_s": 469.1497035101593
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "oracle",
+   "sched": "lpm",
+   "name": "lpm+oracle_prefetch",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 25,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 3.4018496557920157,
+   "ttft_p50": 0.43000000000029104,
+   "ttft_p95": 17.84301572359982,
+   "ttft_p99": 28.406347233270935,
+   "ttft_max": 77.8359422975991,
+   "first_turn_ttft_mean": 5.905939139936351,
+   "late_share": 0.05359314189576172,
+   "stall_mean": 0.05425337650243961,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 541817510,
+   "spilled_tokens": 8192,
+   "output_tokens_per_s": 470.80690527433916
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint0.2",
+   "sched": "lpm",
+   "name": "lpm+hint0.2",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 25,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 3.7159172002347294,
+   "ttft_p50": 0.7258793369474006,
+   "ttft_p95": 18.31499999999869,
+   "ttft_p99": 29.287694377009757,
+   "ttft_max": 81.5091742822442,
+   "first_turn_ttft_mean": 5.1828993686995775,
+   "late_share": 0.1569400758014184,
+   "stall_mean": 0.16891948677431357,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 460135342,
+   "spilled_tokens": 20480,
+   "output_tokens_per_s": 469.6441706935565
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint0.5",
+   "sched": "lpm",
+   "name": "lpm+hint0.5",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 25,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 3.592714614002096,
+   "ttft_p50": 0.6256666342324024,
+   "ttft_p95": 18.0177780505619,
+   "ttft_p99": 29.175172825598565,
+   "ttft_max": 93.56444304384058,
+   "first_turn_ttft_mean": 6.326463585079931,
+   "late_share": 0.12628971236258033,
+   "stall_mean": 0.13277509165827708,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 456830106,
+   "spilled_tokens": 28672,
+   "output_tokens_per_s": 470.05575009608975
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint1",
+   "sched": "lpm",
+   "name": "lpm+hint1",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 25,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 3.4323062111007223,
+   "ttft_p50": 0.5020000000004075,
+   "ttft_p95": 18.176000000035856,
+   "ttft_p99": 29.395609999362932,
+   "ttft_max": 72.07303654656425,
+   "first_turn_ttft_mean": 5.576675232450858,
+   "late_share": 0.08744602990994638,
+   "stall_mean": 0.08922382955430143,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 467590786,
+   "spilled_tokens": 16384,
+   "output_tokens_per_s": 470.7975881215226
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint2",
+   "sched": "lpm",
+   "name": "lpm+hint2",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 25,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 3.4146001155824166,
+   "ttft_p50": 0.46200000000044383,
+   "ttft_p95": 17.831559508460487,
+   "ttft_p99": 28.565999999998894,
+   "ttft_max": 70.4309999999823,
+   "first_turn_ttft_mean": 5.604221983491145,
+   "late_share": 0.0625337978435109,
+   "stall_mean": 0.06185176011951455,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 536193123,
+   "spilled_tokens": 20480,
+   "output_tokens_per_s": 470.7754827087325
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint5",
+   "sched": "lpm",
+   "name": "lpm+hint5",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 25,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 3.4597587539357892,
+   "ttft_p50": 0.5029734194904449,
+   "ttft_p95": 18.030000000002474,
+   "ttft_p99": 28.317999999992026,
+   "ttft_max": 70.9350437862231,
+   "first_turn_ttft_mean": 4.861702130521097,
+   "late_share": 0.08891377249950783,
+   "stall_mean": 0.09216079930428622,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 656257284,
+   "spilled_tokens": 12288,
+   "output_tokens_per_s": 470.7544818689812
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "none",
+   "sched": "lpm",
+   "name": "lpm",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 25,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 3.5843258142624475,
+   "ttft_p50": 0.7252191436782596,
+   "ttft_p95": 17.927999999999884,
+   "ttft_p99": 28.910000000000082,
+   "ttft_max": 75.19317936896005,
+   "first_turn_ttft_mean": 5.013278576794096,
+   "late_share": 0.1546904414056501,
+   "stall_mean": 0.17112172253255298,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 403365043,
+   "spilled_tokens": 24576,
+   "output_tokens_per_s": 479.2307773353644
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "oracle",
+   "sched": "lpm",
+   "name": "lpm+oracle_prefetch",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 25,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 3.357671304189284,
+   "ttft_p50": 0.43000000000029104,
+   "ttft_p95": 17.801999999974214,
+   "ttft_p99": 27.722000000000662,
+   "ttft_max": 58.79299999999421,
+   "first_turn_ttft_mean": 5.437644538956719,
+   "late_share": 0.03870778160383155,
+   "stall_mean": 0.038165110600759944,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 500237884,
+   "spilled_tokens": 4096,
+   "output_tokens_per_s": 480.44937625175805
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint0.2",
+   "sched": "lpm",
+   "name": "lpm+hint0.2",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 25,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 3.5766510883099736,
+   "ttft_p50": 0.6699999999982538,
+   "ttft_p95": 17.821001722892106,
+   "ttft_p99": 29.020384307208587,
+   "ttft_max": 105.90900143615909,
+   "first_turn_ttft_mean": 6.375304233778126,
+   "late_share": 0.13691184841623388,
+   "stall_mean": 0.14753878623096903,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 406496125,
+   "spilled_tokens": 4096,
+   "output_tokens_per_s": 479.3409476417424
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint0.5",
+   "sched": "lpm",
+   "name": "lpm+hint0.5",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 25,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 3.4315192320871066,
+   "ttft_p50": 0.5899999999965075,
+   "ttft_p95": 17.654458600976795,
+   "ttft_p99": 27.853844869168825,
+   "ttft_max": 87.67634944255951,
+   "first_turn_ttft_mean": 5.851590574783112,
+   "late_share": 0.11276824826451276,
+   "stall_mean": 0.11861338873480293,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 417225399,
+   "spilled_tokens": 24576,
+   "output_tokens_per_s": 479.81312135829734
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint1",
+   "sched": "lpm",
+   "name": "lpm+hint1",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 25,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 3.416441455606403,
+   "ttft_p50": 0.5133048832649365,
+   "ttft_p95": 17.455928934392432,
+   "ttft_p99": 27.753999999978987,
+   "ttft_max": 61.32314647806925,
+   "first_turn_ttft_mean": 6.7078330644820285,
+   "late_share": 0.07942686547344906,
+   "stall_mean": 0.08017899761093739,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 447005359,
+   "spilled_tokens": 8192,
+   "output_tokens_per_s": 479.9164705235675
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint2",
+   "sched": "lpm",
+   "name": "lpm+hint2",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 25,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 3.293184089775645,
+   "ttft_p50": 0.4379999999982829,
+   "ttft_p95": 17.157999999999447,
+   "ttft_p99": 27.43000000000029,
+   "ttft_max": 76.8028468403354,
+   "first_turn_ttft_mean": 5.3507469694818095,
+   "late_share": 0.043374512899941584,
+   "stall_mean": 0.040765099151765086,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 484814001,
+   "spilled_tokens": 4096,
+   "output_tokens_per_s": 480.98930585591614
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint5",
+   "sched": "lpm",
+   "name": "lpm+hint5",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 25,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 3.462561358136831,
+   "ttft_p50": 0.47000000000025466,
+   "ttft_p95": 17.888344778344617,
+   "ttft_p99": 28.347000000052503,
+   "ttft_max": 70.91611212288262,
+   "first_turn_ttft_mean": 6.64592003342739,
+   "late_share": 0.06621039383620356,
+   "stall_mean": 0.06827803979604352,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 592103353,
+   "spilled_tokens": 12288,
+   "output_tokens_per_s": 479.9656520333275
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "none",
+   "sched": "lpm",
+   "name": "lpm",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 25,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 3.7437561300606177,
+   "ttft_p50": 0.75,
+   "ttft_p95": 18.401371115505754,
+   "ttft_p99": 30.205999999998312,
+   "ttft_max": 86.648915637772,
+   "first_turn_ttft_mean": 5.289949563466948,
+   "late_share": 0.15833102867808344,
+   "stall_mean": 0.1754878260731867,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 412858103,
+   "spilled_tokens": 8192,
+   "output_tokens_per_s": 476.6499657874631
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "oracle",
+   "sched": "lpm",
+   "name": "lpm+oracle_prefetch",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 25,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 3.3364610789416114,
+   "ttft_p50": 0.4459999999999127,
+   "ttft_p95": 17.633262990460935,
+   "ttft_p99": 27.710502549916782,
+   "ttft_max": 66.97712274311925,
+   "first_turn_ttft_mean": 5.828592044578593,
+   "late_share": 0.04979439966059096,
+   "stall_mean": 0.049786370582863934,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 527941729,
+   "spilled_tokens": 40960,
+   "output_tokens_per_s": 478.3197634309377
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint0.2",
+   "sched": "lpm",
+   "name": "lpm+hint0.2",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 25,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 3.6188595174248315,
+   "ttft_p50": 0.6874272767963703,
+   "ttft_p95": 17.873248665608116,
+   "ttft_p99": 28.97475865600427,
+   "ttft_max": 111.59388903940271,
+   "first_turn_ttft_mean": 5.448475506788034,
+   "late_share": 0.1443700411319257,
+   "stall_mean": 0.15583778485639885,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 426003550,
+   "spilled_tokens": 12288,
+   "output_tokens_per_s": 477.03481348915653
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint0.5",
+   "sched": "lpm",
+   "name": "lpm+hint0.5",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 25,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 3.560741682992362,
+   "ttft_p50": 0.6196799385506893,
+   "ttft_p95": 17.856374845448954,
+   "ttft_p99": 29.27697788162186,
+   "ttft_max": 98.53208567039837,
+   "first_turn_ttft_mean": 5.447062172709109,
+   "late_share": 0.12496069126336246,
+   "stall_mean": 0.1321715148909117,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 452144084,
+   "spilled_tokens": 16384,
+   "output_tokens_per_s": 477.52140657299066
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint1",
+   "sched": "lpm",
+   "name": "lpm+hint1",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 25,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 3.484461621600254,
+   "ttft_p50": 0.5420000000012806,
+   "ttft_p95": 17.730505108509533,
+   "ttft_p99": 28.470761187687458,
+   "ttft_max": 82.51406234107708,
+   "first_turn_ttft_mean": 5.574416978903734,
+   "late_share": 0.09279099529850023,
+   "stall_mean": 0.09441564620525902,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 480236556,
+   "spilled_tokens": 24576,
+   "output_tokens_per_s": 477.8349597718861
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint2",
+   "sched": "lpm",
+   "name": "lpm+hint2",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 25,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 3.3775443752464938,
+   "ttft_p50": 0.44699851008408586,
+   "ttft_p95": 17.596999999965192,
+   "ttft_p99": 28.339422840326733,
+   "ttft_max": 87.29075520265906,
+   "first_turn_ttft_mean": 4.827757041881545,
+   "late_share": 0.05852716339701018,
+   "stall_mean": 0.05855101446771989,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 516911928,
+   "spilled_tokens": 16384,
+   "output_tokens_per_s": 478.38237599189046
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "hint5",
+   "sched": "lpm",
+   "name": "lpm+hint5",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 25,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 3.3961138021535398,
+   "ttft_p50": 0.4860000000007858,
+   "ttft_p95": 17.51799999999639,
+   "ttft_p99": 27.886000000000422,
+   "ttft_max": 87.54765915127064,
+   "first_turn_ttft_mean": 5.7775675329466525,
+   "late_share": 0.07502957926824494,
+   "stall_mean": 0.07767000445586024,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 614370915,
+   "spilled_tokens": 8192,
+   "output_tokens_per_s": 478.0567488817242
+  }
+ }
+]

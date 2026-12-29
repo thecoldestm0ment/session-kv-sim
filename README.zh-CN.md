@@ -1,0 +1,179 @@
+# kv-pressure-sim
+
+[English](README.md) | [한국어](README.ko.md) | 简体中文
+
+**LLM agent 调用完工具回来时，只靠改进 KV cache 策略，能省下多少等待时间？**
+
+`kv-pressure-sim` 把 393 个公开的 Claude Code 会话放进一个由 GPU 显存和远端 KV 存储组成的小模型里回放。你可以更换调度、淘汰和预取策略，比较首 token 时间（TTFT）的变化。只需要 Python，在 CPU 上几秒就能跑完。
+
+![会话 A 的一次往返：回答结束后，A 运行工具期间它的 KV 被挤出 L1；A 返回后先等待空间，再从 L3 读取缺失的 KV，最后输出首个 token](docs/img/overview.zh-CN.svg)
+
+agent 不断重复同样的过程：收到回答，运行工具，再发出下一个请求。工具运行期间，它留在 GPU 显存（L1）里的 KV 会被其他会话挤出去，下一个请求只好从远端存储（L3）重新读取。我打算为 SGLang 提出会话级的 KV 管理方案，所以先做了这个模拟器，看看哪种策略最值得动手实现。
+
+<details>
+<summary>不熟悉这些术语？</summary>
+
+| 术语 | 含义 |
+|---|---|
+| KV cache | prompt 已经算好的中间结果。保留下来就能接着用，省去重新计算 |
+| L1、L3 | 存放 KV 的位置。L1 是 GPU 显存，L3 是网络另一端的存储 |
+| prefill | 输出首个 token 之前，处理 prompt 新增部分的阶段 |
+| TTFT | 从请求到达到输出首个 token 的时间 |
+| p95 | 95% 的请求能在这个时间内拿到首个 token，用来看慢请求有多慢 |
+| FCFS | 先到先处理 |
+| LPM | 最长前缀匹配：优先处理 L1 中留存 KV 最多的请求 |
+| LRU | 优先淘汰闲置最久的会话 |
+| 预取（prefetch） | 在下一个请求到达之前，把 KV 从 L3 搬到 L1 |
+| oracle | 假想的策略，事先知道下一个请求何时到达，用作参照 |
+
+</details>
+
+## 快速开始
+
+需要 Python 3.10 或更高版本。从 trace 中提取的数据已经包含在仓库里。
+
+```bash
+python experiments.py try lpm lpm+hint2 lpm+oracle --l1 3 --link 7
+```
+
+```text
+L1 3M tokens, L3 7 GB/s, 32 agents
+            mean TTFT  p95 TTFT
+lpm             5.9 s    23.7 s
+lpm+hint2       5.2 s    21.5 s
+lpm+oracle      4.0 s    19.1 s
+```
+
+`--l1` 是 L1 容量（百万 token），`--link` 是 L3 速度（GB/s）。换成 `--l1 1.5`，结果会很不一样。
+
+## 主要发现
+
+所有时间都是模拟值，用来比较不同策略。基准是 LPM + LRU：在全部 16 种设置（4 种 L1 容量、2 种 L3 速度、2 种读取方式）下，它的平均 TTFT 都低于 FCFS + LRU。
+
+### 1. L1 较小时，首先是容量问题
+
+32 个 agent 的 prompt 加起来平均约 4.4M token。L1 只有 1M token 时，即使假设 L3 读取不花时间，平均 TTFT 也只从 111 秒降到 91 秒。剩下的几乎都是在等 L1 空间和处理轮次。
+
+### 2. 一次慢速读取也会拖慢后面的请求
+
+![如果 A 的 KV 只在 L3 中，A 的 TTFT 会从 0.24 秒增加到 4.94 秒，紧随其后的 B 会从 0.48 秒增加到 5.18 秒](docs/img/timeline.zh-CN.svg)
+
+A 读取 KV 时会占住服务器，所以 B 的 KV 虽然都在 L1 里，也得一起等。完整实验中也能看到同样的现象：L1 为 3M token、速度为 7 GB/s 时，请求因自己的读取平均只停顿 0.68 秒，但去掉所有 L3 读取后，平均 TTFT 会缩短 2.5 秒。
+
+### 3. L1 有余量时，预取才见效
+
+![平均 TTFT 和 p95 TTFT 相对 LPM 的变化。L1 为 3M token 时，三种策略都更快；为 1M 和 1.5M 时，总是预取的策略和 oracle 的 p95 变慢](docs/img/policies.zh-CN.svg)
+
+- **L1 为 3M token 时**，提前 2 秒收到下一个请求的通知，平均 TTFT 缩短 13%；提前 5 秒则缩短 20%。这是一个假设性实验，前提是 agent 一侧会发出这样的通知。
+- **L1 较小时，如果每次收到通知都预取**，p95 最多增加 25%。LPM 优先处理 L1 中 KV 较多的请求，因此预取过的会话会排到前面，其他请求被挤到后面。在 1.5M token、7 GB/s 下，新会话的第一个请求也会变慢，平均从 144 秒增加到 181 秒。
+- **有请求在等待时暂停预取**，p95 与 LPM 的差距保持在约 2% 以内，收益保留约一半（3M token 时为 6%）。[CacheScout](https://arxiv.org/abs/2608.14624) 也采用类似的做法。
+
+另外两种策略收益不大。根据过去的间隔预测下一个请求，平均 TTFT 的变化在 -5.0% 到 +0.6% 之间。只放行 L1 能同时容纳的会话，在 L1 容量和 L3 速度的 8 种组合中，只有 1 种优于现有的最佳设置（3M、7 GB/s：5.8 → 5.1 秒）。
+
+<details>
+<summary>完整结果表</summary>
+
+**去掉 L3 读取能省多少**（LPM + LRU）
+
+| L1 | L3 速度 | 平均 TTFT | 因自己的 L3 读取而停顿 | L3 读取不花时间时的平均 TTFT |
+|---:|---:|---:|---:|---:|
+| 1M | 7 GB/s | 110.8 s | 2.23 s | 91.3 s (-18%) |
+| 1M | 25 GB/s | 96.9 s | 0.68 s | 91.3 s (-6%) |
+| 1.5M | 7 GB/s | 49.7 s | 1.92 s | 35.1 s (-29%) |
+| 1.5M | 25 GB/s | 38.8 s | 0.67 s | 35.1 s (-10%) |
+| 2M | 7 GB/s | 21.9 s | 1.52 s | 12.1 s (-45%) |
+| 2M | 25 GB/s | 14.5 s | 0.55 s | 12.1 s (-17%) |
+| 3M | 7 GB/s | 5.8 s | 0.68 s | 3.4 s (-42%) |
+| 3M | 25 GB/s | 3.7 s | 0.18 s | 3.4 s (-9%) |
+
+**策略比较**（平均 TTFT / p95 TTFT（秒）/ 迟到的 L3 读取比例；紧张 = 1.5M，宽裕 = 3M）
+
+| 策略 | L1 紧张，7 GB/s | L1 紧张，25 GB/s | L1 宽裕，7 GB/s | L1 宽裕，25 GB/s |
+|---|---:|---:|---:|---:|
+| FCFS + LRU | 92.9 / 139 / 88% | 43.5 / 90 / 95% | 8.9 / 33 / 17% | 4.2 / 20 / 17% |
+| LPM + LRU | 49.7 / 220 / 43% | 38.8 / 149 / 62% | 5.8 / 23 / 15% | 3.7 / 18 / 16% |
+| LPM + 间隔预测 | 49.1 / 225 / 42% | 38.6 / 155 / 61% | 5.6 / 23 / 14% | 3.7 / 18 / 15% |
+| LPM + 知道下次到达时间的 oracle | 47.6 / 274 / 42% | 37.7 / 206 / 58% | 3.8 / 19 / 3% | 3.3 / 18 / 3% |
+| LPM + 会话数限制 | 57.9 / 211 / 41% | 45.5 / 97 / 94% | 6.0 / 24 / 15% | 3.8 / 18 / 17% |
+| LPM + 提前 2 秒通知 | 48.8 / 254 / 43% | 38.4 / 175 / 61% | 5.1 / 21 / 12% | 3.4 / 18 / 5% |
+| LPM + 提前 2 秒通知，仅在没有请求等待时 | 49.5 / 223 / 42% | 39.0 / 149 / 62% | 5.5 / 23 / 13% | 3.6 / 18 / 9% |
+
+- 迟到的 L3 读取比例，是指可复用的 token 中，请求分到 L1 空间时还不在 L1 里的比例。
+- FCFS + LRU 是 SGLang 默认设置的简化版，LPM + LRU 是 SGLang 最长前缀匹配调度的简化版。LPM 的平均值更低，但 L1 较小时，p95 高于 FCFS。
+- 表格和图展示的是在 forward pass 内读取 L3 的结果。在请求等待期间读取的结果也在 `results/eval.json` 中。
+
+</details>
+
+## 组合自己的策略
+
+`try` 也可以直接接受选项，代替策略名。
+
+```bash
+python experiments.py try lpm sched=lpm,prefetch=hint5,quiet=true --l1 2
+```
+
+| 选项 | 取值 |
+|---|---|
+| `sched` | `fcfs` 按到达顺序<br>`lpm` L1 中留存 KV 多的优先 |
+| `evict` | `lru` 先淘汰闲置最久的会话<br>`hazard` 先淘汰短期内最不可能返回的会话<br>`oracle` 先淘汰最晚返回的会话 |
+| `prefetch` | `none` 关闭<br>`jit` 根据过去的间隔预测<br>`hint5` 到达前 5 秒收到通知<br>`oracle` 事先知道到达时间 |
+| `quiet` | `true` 有请求等待时暂停预取 |
+
+新策略写在 [`kvsim.py`](kvsim.py) 里：`score` 决定淘汰谁，`pick` 决定下一个处理哪个请求，`plan` 决定何时预取。
+
+## 模型
+
+| 部分 | 设置 |
+|---|---|
+| 负载 | 32 个 agent 同时运行。上一个回答结束后，经过 trace 中记录的间隔再发出下一个请求 |
+| L1 | 一个可容纳 1M 到 3M token 的整体空间。按每个 token 256 KiB（Qwen3-32B）计算为 262 到 786 GB，相当于多张 GPU |
+| L3 | 保存所有已完成请求的 KV。读取速度为 7 或 25 GB/s |
+| 计算 | prefill 一次处理一个请求，每秒 8,000 token。decode 每个 token 25 ms |
+| 策略能看到的信息 | 只有过去的事件。下次到达时间只提供给 oracle 和提前通知，并由测试检查 |
+
+这些速度都是假设值。CPU 内存（L2）、把会话分配到多个 worker 的 router、sub-agent 请求、写入 L3 的开销，以及 prefill 与 decode 之间的干扰，都在模型范围之外。
+
+<details>
+<summary>比较方法和详细假设</summary>
+
+- 所有策略都用同样的 19,820 个请求（来自 266 个会话）来衡量，并对三种会话顺序取平均。其余 127 个会话用于在测量前填满系统，并在测量结束前维持负载。
+- 会话数限制的参数和暂停预取的规则，是用这 127 个会话选出来的。用于测量的 266 个会话，在开发早期版本时也使用过。
+- 预取的 KV 在传输完成之后才算进入 L1。
+- 在改变计算速度或缩短间隔的 10 种设置下，间隔预测的平均 TTFT 相对 LPM 在 -5.8% 到 +0.5% 之间。
+- prompt 最长为 256K token。这里只借用了 Qwen3-32B 每个 token 的 KV 大小（它的默认 context 长度为 40,960）。
+- 每个会话各自拥有 KV，因为 trace 的 block id 只在会话内部有效。
+- 间隔以 600 秒为上限（675 个请求），与上一个请求重叠的请求间隔记为 0（826 个请求）。
+- 当 L1 被正在运行的请求占满时，超过 4,096 token 的输出会在不占用 L1 空间的情况下继续（不到输出 token 的 3%）。
+- 会话数限制作用于新会话。已经放行的会话可以继续增长。
+
+</details>
+
+## 复现结果
+
+```bash
+python -m unittest                                # 测试
+python experiments.py run eval signal instant     # 生成 out/*.json
+python experiments.py compare eval signal instant # 与保存的结果逐项比较
+python experiments.py table                       # README 中的表格
+python figures.py                                 # README 中的图
+```
+
+| 文件 | 作用 |
+|---|---|
+| `kvsim.py` | 模拟器和策略 |
+| `experiments.py` | 实验设置、运行、比较、表格 |
+| `figures.py` | 图 |
+| `extract_turns.py` | 从 [Weka trace](https://huggingface.co/datasets/semianalysisai/cc-traces-weka-062126-256k)（569 MB）生成 `data/turns.json` |
+| `test_kvsim.py` | 手工计算的例子、token 数核对，以及策略是否只看到过去的检查 |
+
+## 相关工作
+
+- [Continuum](https://arxiv.org/abs/2511.02230)：工具运行期间把 KV 留在 GPU 上
+- [CONCUR](https://arxiv.org/abs/2601.22705)：调节同时运行的 agent 数量
+- [CacheScout](https://arxiv.org/abs/2608.14624)：为 agent 预取 KV，有请求等待时暂停
+
+这里的策略是这些思路的简化版。
+
+## 许可证
+
+[Apache License 2.0](LICENSE)。数据的来源和改动见 [NOTICE](NOTICE)。

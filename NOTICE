@@ -1,0 +1,9 @@
+kv-pressure-sim
+Copyright 2026 thecoldestm0ment
+
+data/turns.json is derived from the dataset semianalysisai/cc-traces-weka-062126-256k
+(https://huggingface.co/datasets/semianalysisai/cc-traces-weka-062126-256k, revision
+8fecd2fc56694469f758f0afbbb6335ad3043740), released under the Apache License 2.0.
+Changes: only token counts, reused prefix lengths, and capped pauses of main-agent
+turns were kept, and the sessions were split into two groups. extract_turns.py
+reproduces the file.
