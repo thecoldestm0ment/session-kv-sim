@@ -1,10 +1,10 @@
-# kv-pressure-sim
+# agent-kv-sim
 
 [English](README.md) | 한국어 | [简体中文](README.zh-CN.md)
 
 **LLM agent가 도구를 쓰고 돌아왔을 때, KV cache 정책만 바꿔서 대기 시간을 얼마나 줄일 수 있을까?**
 
-`kv-pressure-sim`은 공개된 Claude Code 세션 393개를 GPU 메모리와 원격 KV 저장소로 이루어진 작은 모형에서 재생합니다. 처리 순서, eviction, prefetch를 바꿔 가며 첫 token까지 걸리는 시간(TTFT)을 비교할 수 있습니다. Python만 있으면 CPU에서 몇 초 만에 돌아갑니다.
+`agent-kv-sim`은 공개된 Claude Code 세션 393개를 GPU 메모리와 원격 KV 저장소로 이루어진 작은 모형에서 재생합니다. 처리 순서, eviction, prefetch를 바꿔 가며 첫 token까지 걸리는 시간(TTFT)을 비교할 수 있습니다. Python만 있으면 CPU에서 몇 초 만에 돌아갑니다.
 
 ![세션 A의 한 바퀴: 답변이 끝나고 도구를 쓰는 동안 KV가 L1에서 밀려나고, 돌아온 요청은 자리를 기다린 뒤 빠진 KV를 L3에서 읽고 첫 token을 낸다](docs/img/overview.ko.svg)
 

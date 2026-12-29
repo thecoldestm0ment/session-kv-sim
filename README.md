@@ -1,10 +1,10 @@
-# kv-pressure-sim
+# agent-kv-sim
 
 English | [한국어](README.ko.md) | [简体中文](README.zh-CN.md)
 
 **When an LLM agent comes back from a tool call, how much of its wait can a better KV-cache policy remove?**
 
-`kv-pressure-sim` replays 393 public Claude Code sessions through a small model of GPU memory and a remote KV store. Swap the scheduling, eviction, or prefetch policy and see what happens to the time to first token (TTFT). It needs only Python and runs on a CPU in seconds.
+`agent-kv-sim` replays 393 public Claude Code sessions through a small model of GPU memory and a remote KV store. Swap the scheduling, eviction, or prefetch policy and see what happens to the time to first token (TTFT). It needs only Python and runs on a CPU in seconds.
 
 ![One round trip of session A: the answer ends, A's KV is evicted from L1 while its tool runs, A returns and waits for space, the missing KV is read from L3, and the first token comes out](docs/img/overview.svg)
 
