@@ -29,7 +29,8 @@ Configuration keys
   before the next turn), "oracle".
 - abstain: a prefetch never evicts a session with a better eviction score.
 - quiet: a prefetch is dropped as soon as a request waits for L1 space or the server.
-- sched: "fcfs" (default) or "lpm" (longest prefix still in L1 first).
+- sched: "fcfs" (default), "lpm" (longest prefix still in L1 first), or "lpm-all"
+  (longest reusable prefix first, whether it is in L1 or only in L3).
 - gate=(tau, max_hold): router-side session limit. New sessions wait while the
   sessions already let through would not fit in L1 together with them. A paused
   session keeps its place for tau seconds (tau < 0: -tau times its restore time) and
@@ -225,9 +226,10 @@ class Sim:
             self.progress()
 
     def pick(self):
-        if self.c.get("sched") != "lpm":
+        if self.c.get("sched", "fcfs") == "fcfs":
             return 0
-        return max(range(len(self.q)), key=lambda n: (self.q[n]["x"].res, -n))
+        where = "known" if self.c["sched"] == "lpm-all" else "res"
+        return max(range(len(self.q)), key=lambda n: (getattr(self.q[n]["x"], where), -n))
 
     def reserve(self, j):
         """Lock L1 space for the request; fixes how much must still come from L3."""

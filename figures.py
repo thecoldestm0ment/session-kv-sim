@@ -123,37 +123,38 @@ def timeline(t, reused=131_904, new=1_664):
     return card(1440, 470, t, b)
 
 
-def policies(t, bw=7):
-    """Change of mean and p95 TTFT against LPM, over the size of L1."""
+def prefetch(t, bw=7):
+    """What always prefetching on a 2 s notice changes, for three orders of the queue."""
     m = x.means(x.read("results", "eval"))
-    get = lambda l1, name, k: m["layer_wise", l1, bw, name][k]
-    series = (("lpm+oracle", INK, "9 7"), ("lpm+hint2", PREFETCH, ""), ("lpm+hint2+quiet", QUIET, ""))
+    series = (("lpm", INK, ""), ("lpm-all", QUIET, ""), ("fcfs", PREFETCH, "9 7"))
+    change = lambda l1, name, k: 100 * (m["layer_wise", l1, bw, name + "+hint2"][k] / m["layer_wise", l1, bw, name][k] - 1)
     mark = lambda px, py, c, dash: (f'<circle cx="{px:.1f}" cy="{py:.1f}" r="8" fill="{"#ffffff" if dash else c}"'
                                     f' stroke="{c if dash else "#ffffff"}" stroke-width="{3 if dash else 2}"/>')
-    b = ""
+    b = text(40, 154, t["order"], 23, 600)
     for (_, c, dash), name, lx in zip(series, t["series"], t["x_series"]):
         b += line(f"M{lx} 146h44", c, 4, dash) + mark(lx + 22, 146, c, dash) + text(lx + 56, 154, name)
-    y = lambda v: 420 - 4.6 * v
+    y = lambda v: 418 - 8 * v
     for x0, key, name in zip((130, 830), ("ttft_mean", "ttft_p95"), t["panels"]):
-        px = lambda l1: x0 + 240 * (l1 - 1)
-        b += text(x0 - 30, 210, name, 25, 700)
-        for v in (-40, -20, 0, 20, 40):
-            b += line(f"M{x0 - 30} {y(v):g}H{x0 + 500}", GRID if v else GRAY, 1.5 if v else 2)
-            b += text(x0 - 40, y(v) + 7, f"{v:+d}%" if v else "LPM", 21, 400 if v else 700, GRAY, "end")
-        b += text(x0 + 500, y(40) + 28, t["slower"], 21, 400, GRAY, "end")
-        b += text(x0 - 22, y(-40) - 12, t["faster"], 21, 400, GRAY)
+        px = lambda l1: x0 + 207 * (l1 - 1)
+        b += text(x0 - 30, 212, name, 25, 700)
+        for v in (-20, -10, 0, 10, 20):
+            b += line(f"M{x0 - 30} {y(v):g}H{x0 + 545}", GRID if v else GRAY, 1.5 if v else 2)
+            b += text(x0 - 40, y(v) + 7, f"{v:+d}%" if v else "0%", 21, 400 if v else 700, GRAY, "end")
+        b += text(x0 + 545, y(20) + 28, t["slower"], 21, 400, GRAY, "end")
+        b += text(x0 - 22, y(-20) - 12, t["faster"], 21, 400, GRAY)
+        b += text(x0 - 40, 622, "L1", 23, 600, anchor="end")
         for l1 in x.SIZES:
-            b += text(px(l1), 640, f"{l1:g}M", 23, 600, anchor="middle")
-            b += text(px(l1), 672, f"{get(l1, 'lpm', key):.0f}{t['s']}", 21, 400, GRAY, "middle")
-        b += text(x0 - 40, 640, "L1", 23, 600, anchor="end") + text(x0 - 40, 672, "LPM", 21, 400, GRAY, "end")
-        for name, c, dash in series:
-            v = [100 * (get(l1, name, key) / get(l1, "lpm", key) - 1) for l1 in x.SIZES]
+            b += text(px(l1), 622, f"{l1:g}M", 23, 600, anchor="middle")
+        for name, c, dash in reversed(series):
+            v = [change(l1, name, key) for l1 in x.SIZES]
             b += line("M" + "L".join(f"{px(l1):.1f} {y(u):.1f}" for l1, u in zip(x.SIZES, v)), c, 4, dash)
             b += "".join(mark(px(l1), y(u), c, dash) for l1, u in zip(x.SIZES, v))
-            b += text(px(3) + 18, y(v[-1]) + 8, f"{v[-1]:+.0f}%", 23, 700)
-            if key == "ttft_p95" and name != "lpm+hint2+quiet":
-                b += text(px(1), y(v[0]) + (-18 if dash else 34), f"{v[0]:+.0f}%", 23, 700, anchor="middle")
-    return card(1440, 700, t, b)
+        last = sorted(change(3, name, key) for name, *_ in series)
+        ends = [f"{v:.0f}%" for v in (last[-1], last[0])]
+        b += text(px(3) + 18, y(sum(last) / 3) + 8, ends[0] if ends[0] == ends[1] else t["to"].format(*ends), 23, 700)
+        if key == "ttft_p95":
+            b += text(px(1) + 18, y(change(1, "lpm", key)) - 10, f"{change(1, 'lpm', key):+.0f}%", 23, 700)
+    return card(1440, 650, t, b)
 
 
 EN = dict(
@@ -175,11 +176,11 @@ EN = dict(
         sub="Worked example at 7 GB/s. A arrives just before B, and B's KV is in L1. Bars end at the TTFT.",
         cases=("A's KV is in L1", "A's KV is only in L3"), read="A reads its KV from L3", wait="B waits for A",
         compute="compute", s=" s"),
-    policies=dict(
-        title="How each prefetch policy changes TTFT, by L1 size",
-        sub="Simulated change against LPM, 7 GB/s link. The bottom row is LPM's own TTFT.",
-        series=("Oracle", "Always prefetch, 2 s notice", "Prefetch only while no request waits"), x_series=(40, 230, 640),
-        panels=("Mean TTFT", "p95 TTFT (slow requests)"), slower="slower than LPM", faster="faster than LPM", s=" s"))
+    prefetch=dict(
+        title="What prefetching on a 2-second notice does to TTFT",
+        sub="Simulated change against the same queue order without prefetch, 7 GB/s, reads inside the forward pass.",
+        order="Queue order:", series=("LPM, counts L1 only", "LPM, counts L1 and L3", "FCFS"), x_series=(190, 530, 880),
+        panels=("Mean TTFT", "p95 TTFT (slow requests)"), slower="slower", faster="faster", to="{} to {}"))
 KO = dict(
     overview=dict(
         title="도구를 쓰는 동안 KV가 GPU 메모리에서 밀려난다",
@@ -199,11 +200,11 @@ KO = dict(
         sub="7 GB/s에서 계산한 예시. A가 B보다 조금 먼저 왔고 B의 KV는 L1에 있다. 막대 끝이 TTFT다.",
         cases=("A의 KV가 L1에 있을 때", "A의 KV가 L3에만 있을 때"), read="A가 L3에서 KV를 읽음", wait="B는 A를 기다림",
         compute="연산", s="초"),
-    policies=dict(
-        title="L1 크기에 따라 prefetch 정책이 TTFT를 바꾸는 정도",
-        sub="LPM과 비교한 변화(모의실험, 7 GB/s). 맨 아랫줄은 LPM의 TTFT다.",
-        series=("Oracle", "2초 전 신호로 항상 prefetch", "기다리는 요청이 없을 때만 prefetch"), x_series=(40, 230, 640),
-        panels=("평균 TTFT", "p95 TTFT (느린 요청)"), slower="LPM보다 느림", faster="LPM보다 빠름", s="초"))
+    prefetch=dict(
+        title="2초 전 신호로 prefetch하면 TTFT가 얼마나 바뀌나",
+        sub="처리 순서는 그대로 두고 prefetch만 켰을 때의 변화(모의실험, 7 GB/s, forward 안에서 읽기).",
+        order="처리 순서:", series=("LPM (L1에 있는 KV만 셈)", "LPM (L1과 L3의 KV를 셈)", "FCFS"), x_series=(165, 510, 860),
+        panels=("평균 TTFT", "p95 TTFT (느린 요청)"), slower="느려짐", faster="빨라짐", to="{} ~ {}"))
 ZH = dict(
     overview=dict(
         title="工具运行期间，会话的 KV 会被挤出 GPU 显存",
@@ -223,17 +224,17 @@ ZH = dict(
         sub="按 7 GB/s 计算的示例。A 比 B 稍早到达，B 的 KV 在 L1 中。条形末端就是 TTFT。",
         cases=("A 的 KV 在 L1 中", "A 的 KV 只在 L3 中"), read="A 从 L3 读取 KV", wait="B 等待 A",
         compute="计算", s=" 秒"),
-    policies=dict(
-        title="不同 L1 容量下，各预取策略对 TTFT 的影响",
-        sub="相对 LPM 的变化（模拟结果，7 GB/s）。最下面一行是 LPM 自身的 TTFT。",
-        series=("Oracle", "提前 2 秒通知，总是预取", "仅在没有请求等待时预取"), x_series=(40, 230, 640),
-        panels=("平均 TTFT", "p95 TTFT（慢请求）"), slower="比 LPM 慢", faster="比 LPM 快", s=" 秒"))
+    prefetch=dict(
+        title="提前 2 秒收到提示就预取，TTFT 会怎样变化",
+        sub="处理顺序不变，只打开预取后的变化（模拟结果，7 GB/s，在 forward 内读取）。",
+        order="处理顺序：", series=("LPM（只计 L1 中的 KV）", "LPM（计入 L1 和 L3 的 KV）", "FCFS"), x_series=(165, 505, 880),
+        panels=("平均 TTFT", "p95 TTFT（慢请求）"), slower="变慢", faster="变快", to="{} 至 {}"))
 
 
 def figures():
     """{file name: SVG text}"""
     return {f"{f.__name__}{suffix}.svg": f(labels[f.__name__])
-            for suffix, labels in (("", EN), (".ko", KO), (".zh-CN", ZH)) for f in (overview, timeline, policies)}
+            for suffix, labels in (("", EN), (".ko", KO), (".zh-CN", ZH)) for f in (overview, timeline, prefetch)}
 
 
 if __name__ == "__main__":

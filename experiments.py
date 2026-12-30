@@ -9,8 +9,8 @@ python experiments.py table               README tables from results/
 A policy in "try" is a name from POLICIES or a list such as sched=lpm,prefetch=hint5.
 
 Experiments: tune (session-limit settings, calibration sessions only), eval (main
-result), signal (how early a notice must come), instant (L3 reads take no time),
-sens (other speed assumptions).
+result), signal (how early a notice must come), orders (12 session orders for the
+smallest and the largest L1), instant (L3 reads take almost no time), sens (other speed assumptions).
 """
 import argparse
 import json
@@ -42,12 +42,23 @@ POLICIES = {
     "lpm+limit": dict(LPM, gate=GATE),
     "lpm+hint2": dict(LPM, prefetch="hint2"),
     "lpm+hint2+quiet": dict(LPM, prefetch="hint2", quiet=True),
+    "lpm-all": dict(LPM, sched="lpm-all"),
+    "lpm-all+hint2": dict(LPM, sched="lpm-all", prefetch="hint2"),
+    "lpm-all+hint2+quiet": dict(LPM, sched="lpm-all", prefetch="hint2", quiet=True),
+    "fcfs+hint2": dict(BASE, prefetch="hint2"),
 }
 LABELS = {
-    "fcfs": "FCFS + LRU", "lpm": "LPM + LRU", "lpm+gap": "LPM + gap prediction",
-    "lpm+oracle": "LPM + next-arrival oracle", "lpm+limit": "LPM + session limit",
+    "fcfs": "FCFS + LRU",
+    "fcfs+hint2": "FCFS + 2 s notice",
+    "lpm-all": "LPM (L1 and L3) + LRU",
+    "lpm-all+hint2": "LPM (L1 and L3) + 2 s notice",
+    "lpm-all+hint2+quiet": "LPM (L1 and L3) + 2 s notice, only if no request waits",
+    "lpm": "LPM + LRU",
     "lpm+hint2": "LPM + 2 s notice",
     "lpm+hint2+quiet": "LPM + 2 s notice, only if no request waits",
+    "lpm+gap": "LPM + gap prediction",
+    "lpm+limit": "LPM + session limit",
+    "lpm+oracle": "LPM + next-arrival oracle",
 }
 
 
@@ -69,8 +80,12 @@ def configs(name):
         for lead in ("0.2", "0.5", "1", "2", "5"):
             pol["lpm+hint" + lead] = dict(LPM, prefetch="hint" + lead)
         grid = [("layer_wise", l1, bw) for l1 in (1.5, 3) for bw in SPEEDS]
+    elif name == "orders":
+        seeds = 12
+        pol = {n + p: POLICIES[n + p] for n in ("fcfs", "lpm", "lpm-all") for p in ("", "+hint2")}
+        grid = [("layer_wise", l1, bw) for l1 in (SIZES[0], SIZES[-1]) for bw in SPEEDS]
     elif name == "instant":
-        pol = {"fcfs": BASE, "lpm": LPM}
+        pol = {n: POLICIES[n] for n in ("fcfs", "lpm", "lpm-all")}
         grid = [("layer_wise", l1, 10**6) for l1 in SIZES]
     elif name == "sens":
         var = {"tpot/2": dict(tpot=.0125), "tpot*2": dict(tpot=.05), "prefill/4": dict(prefill=2000.),
@@ -137,7 +152,7 @@ def parse(text):
     """A policy by name, or built from "key=value,key=value" (keys: see kvsim.py)."""
     if text in POLICIES:
         return POLICIES[text]
-    allowed = {"sched": ("fcfs", "lpm"), "evict": ("lru", "hazard", "oracle"), "quiet": ("true", "false"),
+    allowed = {"sched": ("fcfs", "lpm", "lpm-all"), "evict": ("lru", "hazard", "oracle"), "quiet": ("true", "false"),
                "prefetch": ("none", "jit", "oracle")}
     policy = dict(BASE, H=30)
     for part in text.split(","):
@@ -146,7 +161,7 @@ def parse(text):
         if not hint and v not in allowed.get(k, ()):
             sys.exit(f"unknown policy or option: {part}\nnames: {', '.join(POLICIES)}\noptions: "
                      + "; ".join(f"{a}={'|'.join(b)}" for a, b in allowed.items()) + "; prefetch=hint<seconds>")
-        policy[k] = v == "true" if k == "quiet" else v
+        policy[k] = v == "true" if v in ("true", "false") else v
     return policy
 
 

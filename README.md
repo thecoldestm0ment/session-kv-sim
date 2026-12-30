@@ -6,9 +6,11 @@ English | [한국어](README.ko.md) | [简体中文](README.zh-CN.md)
 
 `session-kv-sim` replays 393 public Claude Code sessions through a small model of GPU memory and a remote KV store. Swap the scheduling, eviction, or prefetch policy and see what happens to the time to first token (TTFT). It needs only Python and runs on a CPU in seconds.
 
+**Main result:** with room in L1, prefetching on a 2-second notice cuts the mean TTFT by 9% to 16%. With a small L1 it saves less than 2%, and p95 grows by up to 23% if the scheduler ranks requests only by the KV they have in L1.
+
 ![One round trip of session A: the answer ends, A's KV is evicted from L1 while its tool runs, A returns and waits for space, the missing KV is read from L3, and the first token comes out](docs/img/overview.svg)
 
-An agent gets an answer, runs a tool, and sends the next request, over and over. While the tool runs, other sessions push its KV out of GPU memory (L1), so the next request has to read it back from a remote store (L3). I built this to find out which policy is worth building first, before proposing session-aware KV management for SGLang.
+An agent gets an answer, runs a tool, and sends the next request, over and over. While the tool runs, other sessions can push its KV out of GPU memory (L1), and then the next request has to read it back from a remote store (L3). I built this to find out which policy is worth building first, before proposing session-aware KV management for SGLang.
 
 <details>
 <summary>New to these terms?</summary>
@@ -21,7 +23,7 @@ An agent gets an answer, runs a tool, and sends the next request, over and over.
 | TTFT | Time from the arrival of a request to its first token |
 | p95 | 95% of requests get their first token within this time. It shows how slow the slow ones are |
 | FCFS | First come, first served |
-| LPM | Longest prefix match: serve the request with the most KV still in L1 first |
+| LPM | Longest prefix match: serve the request with the longest cached prefix first. Plain LPM counts KV in L1, LPM (L1 and L3) counts both |
 | LRU | Evict the session that has been idle the longest |
 | Prefetch | Move KV from L3 to L1 before the next request arrives |
 | Oracle | An imaginary policy that knows when the next request arrives. It serves as a reference |
@@ -48,11 +50,11 @@ lpm+oracle      4.0 s    19.1 s
 
 ## What I found
 
-All times are simulated and meant for comparing policies with each other. The baseline is LPM + LRU, which had a lower mean TTFT than FCFS + LRU in all 16 settings (four L1 sizes, two L3 speeds, two ways to read L3).
+All times are simulated and meant for comparing policies with each other. The baseline is LPM + LRU, with LPM counting KV in L1. It had a lower mean TTFT than FCFS + LRU in all 16 settings (four L1 sizes, two L3 speeds, two ways to read L3).
 
 ### 1. With a small L1, capacity comes first
 
-The prompts of 32 agents add up to about 4.4M tokens on average. With an L1 of 1M tokens, even L3 reads that take no time only bring the mean TTFT from 111 s down to 91 s. Nearly all of the rest is waiting for L1 space and for a turn.
+The prompts of 32 agents add up to about 4.4M tokens on average. With an L1 of 1M tokens, even L3 reads that take almost no time only bring the mean TTFT from 111 s down to 91 s. Nearly all of the rest is waiting for L1 space and for a turn.
 
 ### 2. One slow read also delays the requests behind it
 
@@ -62,13 +64,22 @@ The server is held while A reads its KV, so B waits too, even though all of B's 
 
 ### 3. Prefetching pays off once L1 has room
 
-![Change in mean and p95 TTFT against LPM. With 3M tokens all three policies are faster. With 1M and 1.5M tokens, the p95 of the oracle and of always prefetching gets slower](docs/img/policies.svg)
+![Change in mean and p95 TTFT from prefetching, for three queue orders. With 3M tokens all three get faster. With 1M and 1.5M tokens the mean barely moves, and p95 gets slower only when LPM counts KV in L1 alone](docs/img/prefetch.svg)
 
-- **With 3M tokens,** a notice 2 seconds before the next request cuts the mean TTFT by 13%, and 5 seconds by 20%. This is a what-if experiment: it assumes that the agent side sends such a notice.
-- **With a small L1, prefetching on every notice** raises p95 by up to 25%. LPM serves the requests with the most KV in L1 first, so prefetched sessions move ahead and the others fall behind. At 1.5M tokens and 7 GB/s, the first request of a new session also slows down, from 144 s to 181 s on average.
-- **Pausing prefetch while a request waits** keeps p95 within about 2% of LPM and keeps about half of the gain (6% with 3M tokens). [CacheScout](https://arxiv.org/abs/2608.14624) does something similar.
+- **With 3M tokens,** a notice 2 seconds before the next request cuts the mean TTFT by 9% to 16%, whichever order the queue uses. A 5-second notice cuts it by 20% (LPM, 7 GB/s). These are what-if runs: they assume that the agent side sends such a notice.
+- **With 1M or 1.5M tokens,** the same prefetch moves the mean by less than 2%, while L3 reads grow by 2% to 25%. Much of the KV that arrives early is pushed out again before its request gets a turn.
 
-Two other policies gained little. Predicting the next request from past gaps changed the mean TTFT by -5.0% to +0.6%. Admitting only the sessions that fit in L1 together beat the best existing setting in one of eight combinations of L1 size and L3 speed (3M, 7 GB/s: 5.8 → 5.1 s).
+### 4. The queue order decides whether prefetching hurts
+
+LPM serves the request with the longest cached prefix first. In SGLang, [what counts as cached](https://github.com/sgl-project/sglang/blob/74f837ad3689fcee089470b3113fae33b60730c5/python/sglang/srt/managers/schedule_policies/planner.py#L487) depends on how Linker Mode reads L3: `layer_wise` loading counts KV in L1 and L3, and `prefetch` loading counts only what is already in GPU memory.
+
+- **If only KV in L1 counts,** a prefetched session moves ahead in the queue and the others fall behind. With a small L1, p95 grows by up to 23%. At 1.5M tokens and 7 GB/s, the first request of a new session slows down from 144 s to 181 s on average.
+- **If KV in L3 counts too, or with FCFS,** prefetching leaves the order alone, and p95 grows by 2% at most in all 16 settings.
+- **Skipping prefetch while a request waits** also protects p95 and keeps about half of the gain (6% instead of 13% with LPM, 3M tokens, and 7 GB/s). [CacheScout](https://arxiv.org/abs/2608.14624) does something similar.
+
+Runs with 12 session orders point the same way. With 3M tokens the mean fell in all 12, for every queue order. With 1M tokens and LPM over L1 only, p95 rose in all 12, by 20% to 25% on average.
+
+Two other policies gained little in the mean. Predicting the next request from past gaps changed it by -5.0% to +0.6%. Admitting only the sessions that fit in L1 together beat the best existing setting in one of eight combinations of L1 size and L3 speed (3M, 7 GB/s: 5.8 → 5.1 s). At 25 GB/s with up to 2M tokens, that limit trades mean for tail: p95 fell by 21% to 44% and the mean rose by 12% to 19%.
 
 <details>
 <summary>Full result tables</summary>
@@ -91,16 +102,21 @@ Two other policies gained little. Predicting the next request from past gaps cha
 | Policy | Tight L1, 7 GB/s | Tight L1, 25 GB/s | Roomy L1, 7 GB/s | Roomy L1, 25 GB/s |
 |---|---:|---:|---:|---:|
 | FCFS + LRU | 92.9 / 139 / 88% | 43.5 / 90 / 95% | 8.9 / 33 / 17% | 4.2 / 20 / 17% |
+| FCFS + 2 s notice | 93.3 / 139 / 88% | 43.7 / 89 / 96% | 7.5 / 30 / 13% | 3.8 / 19 / 6% |
+| LPM (L1 and L3) + LRU | 51.1 / 250 / 53% | 37.7 / 173 / 77% | 7.3 / 28 / 16% | 3.9 / 19 / 17% |
+| LPM (L1 and L3) + 2 s notice | 50.6 / 249 / 52% | 37.1 / 171 / 73% | 6.2 / 25 / 12% | 3.5 / 18 / 6% |
+| LPM (L1 and L3) + 2 s notice, only if no request waits | 50.6 / 232 / 53% | 37.6 / 168 / 76% | 6.6 / 27 / 14% | 3.7 / 19 / 10% |
 | LPM + LRU | 49.7 / 220 / 43% | 38.8 / 149 / 62% | 5.8 / 23 / 15% | 3.7 / 18 / 16% |
-| LPM + gap prediction | 49.1 / 225 / 42% | 38.6 / 155 / 61% | 5.6 / 23 / 14% | 3.7 / 18 / 15% |
-| LPM + next-arrival oracle | 47.6 / 274 / 42% | 37.7 / 206 / 58% | 3.8 / 19 / 3% | 3.3 / 18 / 3% |
-| LPM + session limit | 57.9 / 211 / 41% | 45.5 / 97 / 94% | 6.0 / 24 / 15% | 3.8 / 18 / 17% |
 | LPM + 2 s notice | 48.8 / 254 / 43% | 38.4 / 175 / 61% | 5.1 / 21 / 12% | 3.4 / 18 / 5% |
 | LPM + 2 s notice, only if no request waits | 49.5 / 223 / 42% | 39.0 / 149 / 62% | 5.5 / 23 / 13% | 3.6 / 18 / 9% |
+| LPM + gap prediction | 49.1 / 225 / 42% | 38.6 / 155 / 61% | 5.6 / 23 / 14% | 3.7 / 18 / 15% |
+| LPM + session limit | 57.9 / 211 / 41% | 45.5 / 97 / 94% | 6.0 / 24 / 15% | 3.8 / 18 / 17% |
+| LPM + next-arrival oracle | 47.6 / 274 / 42% | 37.7 / 206 / 58% | 3.8 / 19 / 3% | 3.3 / 18 / 3% |
 
 - Late L3 reads are the share of reusable tokens that were missing from L1 when the request got its space.
-- FCFS + LRU is a simplified version of SGLang's default settings, and LPM + LRU of its longest-prefix-match scheduling. LPM has the lower mean, but a higher p95 than FCFS when L1 is small.
-- The tables and figures use L3 reads inside the forward pass. `results/eval.json` also has the runs that read while the request waits.
+- FCFS + LRU is a simplified version of SGLang's default settings. The two LPM rows stand for its longest-prefix-match scheduling with and without L3 in the count. LPM has the lower mean, but a higher p95 than FCFS when L1 is small.
+- The oracle uses the next arrival for both eviction and prefetch.
+- The tables and figures use L3 reads inside the forward pass. When L3 is read while the request waits, the 2-second notice changes the mean TTFT by -5% to +2% with 3M tokens, and p95 grows by up to 26% with LPM over L1 only. Those runs are also in `results/eval.json`.
 
 </details>
 
@@ -114,10 +130,10 @@ python experiments.py try lpm sched=lpm,prefetch=hint5,quiet=true --l1 2
 
 | Option | Values |
 |---|---|
-| `sched` | `fcfs` in order of arrival<br>`lpm` most KV still in L1 first |
+| `sched` | `fcfs` in order of arrival<br>`lpm` longest prefix in L1 first<br>`lpm-all` longest prefix in L1 or L3 first |
 | `evict` | `lru` longest idle first<br>`hazard` least likely to return soon first<br>`oracle` last to return first |
 | `prefetch` | `none` off<br>`jit` predict from past gaps<br>`hint5` notice 5 seconds before arrival<br>`oracle` knows the arrival time |
-| `quiet` | `true` pause prefetch while a request waits |
+| `quiet` | `true` skip prefetch while a request waits |
 
 New policies go into [`kvsim.py`](kvsim.py): `score` decides what to evict, `pick` which request goes next, and `plan` when to prefetch.
 
@@ -137,7 +153,7 @@ The speeds are assumptions. CPU memory (L2), a router that spreads sessions over
 <summary>How policies are compared, and detailed assumptions</summary>
 
 - Every policy is measured on the same 19,820 requests from 266 sessions, averaged over three session orders. The other 127 sessions fill the system beforehand and keep it loaded until the last measured request.
-- The session limit was tuned, and the rule for pausing prefetch was picked, on the 127 sessions. The 266 measured sessions were also used while developing an earlier version.
+- The session limit was tuned, and the rule for skipping prefetch was picked, on the 127 sessions. The 266 measured sessions were also used while developing an earlier version.
 - Prefetched KV counts as present in L1 once its transfer has finished.
 - In 10 settings with other compute speeds or shorter gaps, gap prediction stayed between -5.8% and +0.5% of LPM in mean TTFT.
 - Prompts go up to 256K tokens. Only the KV size per token comes from Qwen3-32B, whose default context length is 40,960.
@@ -151,11 +167,11 @@ The speeds are assumptions. CPU memory (L2), a router that spreads sessions over
 ## Reproduce the results
 
 ```bash
-python -m unittest                                # tests
-python experiments.py run eval signal instant     # writes out/*.json
-python experiments.py compare eval signal instant # checks every value against results/
-python experiments.py table                       # the tables above
-python figures.py                                 # the figures above
+python -m unittest                                       # tests
+python experiments.py run eval orders signal instant     # writes out/*.json
+python experiments.py compare eval orders signal instant # checks every value against results/
+python experiments.py table                              # the tables above
+python figures.py                                        # the figures above
 ```
 
 | File | Purpose |

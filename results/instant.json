@@ -62,6 +62,36 @@
   "cfg": {
    "evict": "lru",
    "prefetch": "none",
+   "sched": "lpm-all",
+   "name": "lpm-all",
+   "engine": "layer_wise",
+   "l1": 1000000,
+   "bw": 1000000,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 83.38099374369429,
+   "ttft_p50": 11.76500000001397,
+   "ttft_p95": 469.26799999998184,
+   "ttft_p99": 1415.5519999999979,
+   "ttft_max": 3577.484000000346,
+   "first_turn_ttft_mean": 849.5197255639109,
+   "late_share": 0.8446771761298194,
+   "stall_mean": 0.0,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 2202548796,
+   "spilled_tokens": 409600,
+   "output_tokens_per_s": 225.72217185336586
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "none",
    "name": "fcfs",
    "engine": "layer_wise",
    "l1": 1000000,
@@ -115,6 +145,36 @@
    "l3_read_tokens": 1723217172,
    "spilled_tokens": 507904,
    "output_tokens_per_s": 225.92318480971343
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "none",
+   "sched": "lpm-all",
+   "name": "lpm-all",
+   "engine": "layer_wise",
+   "l1": 1000000,
+   "bw": 1000000,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 82.30412053481419,
+   "ttft_p50": 11.71500000001106,
+   "ttft_p95": 397.4479999999967,
+   "ttft_p99": 1513.459000000039,
+   "ttft_max": 3756.468999999939,
+   "first_turn_ttft_mean": 864.7091578947404,
+   "late_share": 0.844320801589464,
+   "stall_mean": 0.0,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 2201619527,
+   "spilled_tokens": 393216,
+   "output_tokens_per_s": 223.89999183929223
   }
  },
  {
@@ -180,6 +240,36 @@
   "cfg": {
    "evict": "lru",
    "prefetch": "none",
+   "sched": "lpm-all",
+   "name": "lpm-all",
+   "engine": "layer_wise",
+   "l1": 1000000,
+   "bw": 1000000,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 81.724117457115,
+   "ttft_p50": 11.383000000016182,
+   "ttft_p95": 450.2270000000426,
+   "ttft_p99": 1381.8880000000063,
+   "ttft_max": 3749.3020000000065,
+   "first_turn_ttft_mean": 922.7569398496279,
+   "late_share": 0.8491302124780721,
+   "stall_mean": 0.0,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 2214160368,
+   "spilled_tokens": 311296,
+   "output_tokens_per_s": 224.47198234918147
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "none",
    "name": "fcfs",
    "engine": "layer_wise",
    "l1": 1500000,
@@ -233,6 +323,36 @@
    "l3_read_tokens": 1762679181,
    "spilled_tokens": 479232,
    "output_tokens_per_s": 344.4141950138092
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "none",
+   "sched": "lpm-all",
+   "name": "lpm-all",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 1000000,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 33.770456710393724,
+   "ttft_p50": 8.222999999999956,
+   "ttft_p95": 141.2259999999951,
+   "ttft_p99": 537.6789999999946,
+   "ttft_max": 2033.3779999999788,
+   "first_turn_ttft_mean": 248.6175902255641,
+   "late_share": 0.8164065820150121,
+   "stall_mean": 0.0,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 2128831446,
+   "spilled_tokens": 364544,
+   "output_tokens_per_s": 342.53767854755995
   }
  },
  {
@@ -298,6 +418,36 @@
   "cfg": {
    "evict": "lru",
    "prefetch": "none",
+   "sched": "lpm-all",
+   "name": "lpm-all",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 1000000,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 33.43037290615583,
+   "ttft_p50": 8.448999999996886,
+   "ttft_p95": 147.35700000004726,
+   "ttft_p99": 487.50000000000364,
+   "ttft_max": 1889.6120000000665,
+   "first_turn_ttft_mean": 279.24825187970174,
+   "late_share": 0.8164470408677588,
+   "stall_mean": 0.0,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 2128936945,
+   "spilled_tokens": 331776,
+   "output_tokens_per_s": 340.49746161593725
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "none",
    "name": "fcfs",
    "engine": "layer_wise",
    "l1": 1500000,
@@ -351,6 +501,36 @@
    "l3_read_tokens": 1750538472,
    "spilled_tokens": 282624,
    "output_tokens_per_s": 344.4381190341522
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "none",
+   "sched": "lpm-all",
+   "name": "lpm-all",
+   "engine": "layer_wise",
+   "l1": 1500000,
+   "bw": 1000000,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 32.17688067608498,
+   "ttft_p50": 8.1019999999844,
+   "ttft_p95": 140.42700000002515,
+   "ttft_p99": 491.69300000002113,
+   "ttft_max": 1562.4620000000068,
+   "first_turn_ttft_mean": 260.47960902255886,
+   "late_share": 0.8165642909674012,
+   "stall_mean": 0.0,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 2129242682,
+   "spilled_tokens": 294912,
+   "output_tokens_per_s": 340.803203906679
   }
  },
  {
@@ -416,6 +596,36 @@
   "cfg": {
    "evict": "lru",
    "prefetch": "none",
+   "sched": "lpm-all",
+   "name": "lpm-all",
+   "engine": "layer_wise",
+   "l1": 2000000,
+   "bw": 1000000,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 12.317053178607194,
+   "ttft_p50": 3.9170000000012806,
+   "ttft_p95": 45.60699999997814,
+   "ttft_p99": 155.1939999999995,
+   "ttft_max": 753.179000000011,
+   "first_turn_ttft_mean": 64.9861992481205,
+   "late_share": 0.6369165171436468,
+   "stall_mean": 0.0,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1660799827,
+   "spilled_tokens": 245760,
+   "output_tokens_per_s": 430.36208457338995
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "none",
    "name": "fcfs",
    "engine": "layer_wise",
    "l1": 2000000,
@@ -469,6 +679,36 @@
    "l3_read_tokens": 1439226906,
    "spilled_tokens": 290816,
    "output_tokens_per_s": 434.6973140574415
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "none",
+   "sched": "lpm-all",
+   "name": "lpm-all",
+   "engine": "layer_wise",
+   "l1": 2000000,
+   "bw": 1000000,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 12.54912936427847,
+   "ttft_p50": 4.135999999976775,
+   "ttft_p95": 46.87000000000262,
+   "ttft_p99": 153.25700000004872,
+   "ttft_max": 779.6240000000253,
+   "first_turn_ttft_mean": 55.32027067669232,
+   "late_share": 0.6257530867474987,
+   "stall_mean": 0.0,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1631690481,
+   "spilled_tokens": 221184,
+   "output_tokens_per_s": 430.4968195944094
   }
  },
  {
@@ -534,6 +774,36 @@
   "cfg": {
    "evict": "lru",
    "prefetch": "none",
+   "sched": "lpm-all",
+   "name": "lpm-all",
+   "engine": "layer_wise",
+   "l1": 2000000,
+   "bw": 1000000,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 12.028139101917626,
+   "ttft_p50": 3.4900000000016007,
+   "ttft_p95": 42.64700000000039,
+   "ttft_p99": 161.6399999999976,
+   "ttft_max": 941.4730000000018,
+   "first_turn_ttft_mean": 58.61201879699439,
+   "late_share": 0.6186124277053657,
+   "stall_mean": 0.0,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 1613070764,
+   "spilled_tokens": 163840,
+   "output_tokens_per_s": 429.70981503088666
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "none",
    "name": "fcfs",
    "engine": "layer_wise",
    "l1": 3000000,
@@ -587,6 +857,36 @@
    "l3_read_tokens": 450351274,
    "spilled_tokens": 0,
    "output_tokens_per_s": 471.13146710198686
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "none",
+   "sched": "lpm-all",
+   "name": "lpm-all",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 1000000,
+   "n": 32,
+   "seed": 0,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 3.281708375378452,
+   "ttft_p50": 0.39800000000104774,
+   "ttft_p95": 17.51699999999255,
+   "ttft_p99": 28.023000000004686,
+   "ttft_max": 89.3080000000009,
+   "first_turn_ttft_mean": 4.214781954888054,
+   "late_share": 0.1752004853715478,
+   "stall_mean": 0.0,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 456846271,
+   "spilled_tokens": 28672,
+   "output_tokens_per_s": 471.22363054077226
   }
  },
  {
@@ -652,6 +952,36 @@
   "cfg": {
    "evict": "lru",
    "prefetch": "none",
+   "sched": "lpm-all",
+   "name": "lpm-all",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 1000000,
+   "n": 32,
+   "seed": 1,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 3.225853430877868,
+   "ttft_p50": 0.3959999999988213,
+   "ttft_p95": 17.36399999999412,
+   "ttft_p99": 27.041999999997643,
+   "ttft_max": 61.580000000005384,
+   "first_turn_ttft_mean": 4.988180451127892,
+   "late_share": 0.15717891146672955,
+   "stall_mean": 0.0,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 409853885,
+   "spilled_tokens": 12288,
+   "output_tokens_per_s": 481.3255766559677
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "none",
    "name": "fcfs",
    "engine": "layer_wise",
    "l1": 3000000,
@@ -705,6 +1035,36 @@
    "l3_read_tokens": 428684712,
    "spilled_tokens": 4096,
    "output_tokens_per_s": 478.9349585790403
+  }
+ },
+ {
+  "cfg": {
+   "evict": "lru",
+   "prefetch": "none",
+   "sched": "lpm-all",
+   "name": "lpm-all",
+   "engine": "layer_wise",
+   "l1": 3000000,
+   "bw": 1000000,
+   "n": 32,
+   "seed": 2,
+   "split": "ev"
+  },
+  "res": {
+   "resumed_turns": 19820,
+   "ttft_mean": 3.2416003027245215,
+   "ttft_p50": 0.39799999999922875,
+   "ttft_p95": 17.223999999972875,
+   "ttft_p99": 27.51999999996042,
+   "ttft_max": 113.59000000000106,
+   "first_turn_ttft_mean": 5.444556390976972,
+   "late_share": 0.16745744544318583,
+   "stall_mean": 0.0,
+   "router_mean": 0.0,
+   "compute_mean": 0.9376209889001009,
+   "l3_read_tokens": 436655808,
+   "spilled_tokens": 8192,
+   "output_tokens_per_s": 479.1401524690308
   }
  }
 ]

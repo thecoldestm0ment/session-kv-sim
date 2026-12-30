@@ -11,7 +11,7 @@ from kvsim import CHUNK, FIXED, KV, OUT_BUDGET, PREFILL, Hazard, Session, Sim
 
 ALL = dict(experiments.POLICIES, gap=experiments.GAP, oracle=experiments.ORACLE,
            hint=dict(experiments.LPM, prefetch="hint0.5"))
-CAUSAL = ("fcfs", "lpm", "gap", "lpm+gap", "lpm+limit")
+CAUSAL = ("fcfs", "lpm", "lpm-all", "gap", "lpm+gap", "lpm+limit")
 RATE = 7e9 / KV
 
 
@@ -163,6 +163,28 @@ class Quiet(unittest.TestCase):
         self.assertGreater(s.chunks, 20)
         with self.assertRaises(AssertionError):     # positive control
             sim(synthetic(), ALL["lpm+hint2"], cls=QuietSpy).run()
+
+
+class QueueOrder(unittest.TestCase):
+    def test_which_kv_counts_towards_the_place_in_line(self):
+        """A has the longer reusable prefix, all of it in L3. B has one chunk in L1.
+        Then two chunks of A are prefetched."""
+        for sched, before, after in (("fcfs", 0, 0), ("lpm", 1, 0), ("lpm-all", 0, 0)):
+            with self.subTest(sched=sched):
+                a = paused([[4 * CHUNK, 0, 10, 5.0], [4 * CHUNK, 4 * CHUNK, 10, None]], 0, 1)
+                b = paused([[2 * CHUNK, 0, 10, 5.0], [2 * CHUNK, 2 * CHUNK, 10, None]], CHUNK, 1)
+                s = bare(a, b, sched=sched)
+                queue = [dict(x=a), dict(x=b)]
+                s.q = queue
+                self.assertEqual(s.pick(), before)
+                s.q = []
+                s.want(a, 1)
+                for _ in range(2):
+                    s.now = s.link_until
+                    s.chunk_done(s.fly)
+                self.assertEqual((a.res, b.res), (2 * CHUNK, CHUNK))
+                s.q = queue
+                self.assertEqual(s.pick(), after)
 
 
 class Watched(Sim):
@@ -332,7 +354,7 @@ class StoredResults(unittest.TestCase):
                 self.assertEqual(f.read(), svg)
 
     def test_stored_configurations_match_the_code(self):
-        for name in ("tune", "eval", "signal", "instant", "sens"):
+        for name in ("tune", "eval", "signal", "orders", "instant", "sens"):
             with self.subTest(experiment=name):
                 code = json.loads(json.dumps(experiments.configs(name)))
                 self.assertEqual([r["cfg"] for r in experiments.read("results", name)], code)
