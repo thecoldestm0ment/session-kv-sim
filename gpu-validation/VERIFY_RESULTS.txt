@@ -1,0 +1,19 @@
+P3 paired median TTFT reduction: 111.054607 ms; 3/3.
+P4: 54 runs / 18 matched triplets; all summary medians independently recomputed from triples.csv.
+P3 policy unit tests:
+test_cancel_drain (test_policy.PolicyTest.test_cancel_drain) ... ok
+test_capacity (test_policy.PolicyTest.test_capacity) ... ok
+test_demand_busy (test_policy.PolicyTest.test_demand_busy) ... ok
+test_demand_loading (test_policy.PolicyTest.test_demand_loading) ... ok
+test_duplicate (test_policy.PolicyTest.test_duplicate) ... ok
+test_expired_ready (test_policy.PolicyTest.test_expired_ready) ... ok
+test_expiry_drain (test_policy.PolicyTest.test_expiry_drain) ... ok
+test_mismatch (test_policy.PolicyTest.test_mismatch) ... ok
+test_ready_match (test_policy.PolicyTest.test_ready_match) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.001s
+
+OK
+
+Python syntax and bash -n passed. GPU was not rerun in this publication preparation.

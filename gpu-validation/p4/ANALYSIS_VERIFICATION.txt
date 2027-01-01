@@ -1,0 +1,3 @@
+Raw checks passed for 54 complete runs, 63 measured real responses; SSE completion, exact output, monotonic TTFT, Prometheus published count and prearrival GPU radix verification reconciled.
+Deviations (0):
+

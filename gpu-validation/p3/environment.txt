@@ -1,0 +1,9 @@
+2027-01-01T19:52:33+09:00
+74f837ad3689fcee089470b3113fae33b60730c5
+Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
+name, memory.total [MiB], driver_version
+NVIDIA GeForce RTX 3080, 10240 MiB, 621.01
+torch 2.15.0+cu134
+sglang 0.0.0.dev1+g74f837ad3
+mooncake-transfer-engine 0.3.14
+triton 3.9.0
