@@ -1,0 +1,4 @@
+seed,valid,matched,layer_jit_ms,prefetch_jit_ms,prefetch_hint_ms,layer_minus_prefetch_jit_ms,layer_minus_hint_ms,prefetch_jit_minus_hint_ms,layer_after_tokens,prefetch_jit_after_tokens,hint_after_tokens,free_slots
+0,True,True,508.88441,195.693121,73.1375,313.191289,435.74691,122.55562099999999,2048.0,2048.0,0.0,2560
+1,True,True,329.798997,184.303022,80.863509,145.495975,248.935488,103.439513,2048.0,2048.0,0.0,2560
+2,True,True,320.706029,236.445861,75.747849,84.260168,244.95818,160.698012,2048.0,2048.0,0.0,2560

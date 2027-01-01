@@ -12,6 +12,8 @@
 
 在 RTX 3080、Qwen3-0.6B、SGLang Direct Linker 和 Mooncake 上验证了真实请求到达前的 KV 恢复。与 Linker `prefetch + wait_complete` 模式下的到达后恢复相比，三组配对实验中，总逻辑恢复量同为 2048 tokens，请求到达后的恢复量由 2048 降至 0，TTFT 配对降幅中位数为 111.1ms。随后进行 54 次 GPU 运行（18 组匹配对照），发现固定选择门槛既能避免部分无效恢复，也会错过有用的恢复机会。在竞争请求场景中，Always 的续轮 TTFT 比 JIT 高 118–218ms，该结果涉及实验中的取消规则与读取重叠。此为 DRAM 后端的受控功能验证，并非官方 SSD/Weka 性能评测。[实测证据与代码](gpu-validation/README.zh-CN.md)。
 
+**默认模式补充对照（2027-01-02）：** 新增 9 次运行，layer_wise JIT、prefetch JIT、提前恢复的 TTFT 中位数分别为 329.8、195.7、75.7ms。配对降幅中位数为同一 prefetch 模式下 122.6ms、相对默认 layer_wise 模式 248.9ms（模式变化与提示的共同效果）。[结果与校验](gpu-validation/e1/README.zh-CN.md)。
+
 ![会话 A 的一次往返：回答结束后，A 运行工具期间它的 KV 被挤出 L1；A 返回后先等待空间，再从 L3 读取缺失的 KV，最后输出首个 token](docs/img/overview.zh-CN.svg)
 
 agent 不断重复同样的过程：收到回答，运行工具，再发出下一个请求。工具运行期间，它留在 GPU 显存（L1）里的 KV 可能被其他会话挤出去，这时下一个请求就要从远端存储（L3）重新读取。我打算为 SGLang 提出会话级的 KV 管理方案，所以先做了这个模拟器，看看哪种策略最值得动手实现。

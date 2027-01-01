@@ -77,6 +77,6 @@ TTFT = 클라이언트가 실제 POST를 보내기 시작해 첫 output token SS
 PREREG.md는 측정 전에 고정한 실험 계획이다. run_matrix.py와 run.sh는 실행 순서, p4.py는 요청 및 측정, overlay/는 실험 gate와 제어 경로를 담는다. analyze.py는 원시 로그로 CSV를 생성하는 코드이며 원시 로그는 공개하지 않았다. 공개 CSV의 통계 재계산은 상위 폴더의 verify_csv.py로 실행할 수 있다.
 
 - 실제 client 전송 오차: 전체 측정 실행별 max 오차 중앙값 0.7ms, 최대 56.7ms. 절대시각을 강제해도 실제 도착까지 완전히 같다고 가정하지 않는다.
-- GPU free 슬롯: [2560, 5376]. 요청별·seed별 결과와 warm manifest는 공개 CSV 참고.
+- GPU free 슬롯: [2560, 5376]. 요청별·seed별 결과는 공개 CSV 참고.
 
 세부 실험 준비 기록: FIXTURE_NOTE.md, FIXTURE_OUTCOME.md.
