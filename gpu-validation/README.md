@@ -10,7 +10,7 @@ This directory supplements the CPU trace simulator with a **functional, controll
 - P4: 54 fresh-server runs / 18 matched three-arm comparisons across six scenarios and three seeds. Compare JIT, Always (common safety gate), and Selective (additional fixed 1,088-slot margin plus previous restore/recompute cost).
 
 ## Measured results
-P3: three pairs, same input and output, 2,048 logical loaded tokens in both arms. After-arrival load: 2,048 → 0; median paired TTFT reduction 111.1 ms (97.6–113.4 ms). This is a timing shift, not a reduction in total physical reads.
+P3: three pairs, both using Linker `load_mode=prefetch` and `prefetch_policy=wait_complete`, same input and output, 2,048 logical loaded tokens in both arms. After-arrival load: 2,048 → 0; median paired TTFT reduction 111.1 ms (97.6–113.4 ms). This is a timing shift, not a reduction in total physical reads. The default `layer_wise` load mode has not yet been compared in this pilot.
 
 ![P3 timeline](p3/P3-fixed-timeline.svg)
 
@@ -28,15 +28,17 @@ P4: matched median TTFT by policy (ms). The last two columns in p4/summary.csv u
 
 ![P4 policy comparison](p4/P4-three-policy.svg)
 
-The fixed gate avoids 2,048 unused logical tokens in the tight wrong-hint case, but sacrifices a useful restore in the tight correct-hint case (132.0 ms median paired cost relative to Always). A restore/recompute break-even estimate after arrival does not determine the benefit of restoring before arrival; the wide 1K correct-hint case exposes this distinction. Same-action TTFT variation was 40.1 ms median absolute paired difference, so small differences are not interpreted as policy effects.
+In the competing-demand scenario, B was scheduled 30 ms after the hint and A at 65 ms. Always issued a 2,048-token hint, then the experimental demand-priority rule requested cancellation when B arrived. It did not publish the hint, and A had to restore its prefix on demand. A's TTFT was 118–218 ms higher than JIT across all three matched seeds (paired median 139.9 ms). In-flight reads are not guaranteed to stop immediately; this result combines the native path's cancellation constraint and our overlay's cancellation rule. It does not isolate physical I/O contention or quantify canceled bytes.
+
+The fixed gate avoids 2,048 unused logical tokens in the tight wrong-hint case, but sacrifices a useful restore in the tight correct-hint case (132.0 ms median paired cost relative to Always). A restore/recompute break-even estimate after arrival does not determine the benefit of restoring before arrival; the wide 1K correct-hint case exposes this distinction. The historical 1K/2K restore-cost estimates in the gate come from a separate preliminary measurement, whose raw runs are not included here. Same-action TTFT variation was 40.1 ms median absolute paired difference, so small differences are not interpreted as policy effects.
 
 ## Files and reproducibility
 - `p3/overlay/`, `p4/overlay/`: experimental local-only scheduler bridge. It reuses native Linker restoration; it is not a production RPC interface.
 - `p3/fixed.py`, `p4/p4.py`, `p4/p4_fixture2.py`: synthetic request generation and measurements.
-- `p3/fixed-individual.csv`, `p3/fixed-pairs.csv`, `p4/runs.csv`, `p4/individual.csv`, `p4/triples.csv`, `p4/summary.csv`: recorded paired evidence and derived data. The private raw logs are intentionally not part of this public subset.
+- `p3/fixed-individual.csv`, `p3/fixed-pairs.csv`, `p4/runs.csv`, `p4/individual.csv`, `p4/triples.csv`, `p4/summary.csv`: recorded paired evidence and derived data. The private raw logs are intentionally not part of this public subset; stage-specific `analyze.py` scripts require those logs, while `verify_csv.py` runs on the released CSVs.
 - `verify_csv.py`: recompute and compare the stored statistical summaries offline.
 - `p3/test_policy.py`: 9 state-machine tests; run from p3/ with `python -m unittest -v test_policy`.
-- `p3/run_fixed.sh` and `p4/run.sh`, `run_fixture2.sh` are the experimental runner templates, adapted only for local model/cache and disk-guard paths. They need the pinned GPU environment before use. The original launch configuration expects .venv and optional local dependency directories under gpu-validation/. No model weights or patched SGLang checkout are included. Prepare a compatible CUDA/PyTorch/SGLang/Mooncake installation, set MODEL_PATH to a local Qwen3-0.6B snapshot and activate the environment. Initialize a fresh runs/ directory within the corresponding stage. See `p3/METHOD.md`, `p4/PREREG.md` and the shell scripts for exact arguments. The P4 stress fixture uses run_fixture2.sh instead of run.sh; all arms use the same fixture. Do not overwrite recorded evidence during experiments.
+- `p3/run_fixed.sh` and `p4/run.sh`, `run_fixture2.sh` are the experimental runner templates, adapted only for local model/cache and disk-guard paths. They need the pinned GPU environment before use. The original launch configuration expects .venv and optional local dependency directories under gpu-validation/. No model weights or patched SGLang checkout are included. Prepare a compatible CUDA/PyTorch/SGLang/Mooncake installation, set MODEL_PATH to a local Qwen3-0.6B snapshot and activate the environment. Initialize a fresh runs/ directory within the corresponding stage. The detailed P3/P4 reports and P3 method notes are in Korean; the English and Chinese READMEs summarize the evidence. See `p3/METHOD.md`, `p4/PREREG.md` and the shell scripts for exact arguments. The P4 stress fixture uses run_fixture2.sh instead of run.sh; all arms use the same fixture. Do not overwrite recorded evidence during experiments.
 - The stored results were originally GPU measured; in this publication preparation, only offline CSV recomputation, 9 policy unit tests, Python syntax and shell syntax were executed. No additional GPU run was performed.
 
 ## Research direction

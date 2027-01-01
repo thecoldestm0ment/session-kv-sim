@@ -15,7 +15,7 @@
 | Always | 공통 안전 조건을 통과하면 모든 힌트를 실제 native prefetch에 전달. | 읽기 중 실제 demand 도착 시 취소 요청 후 drain; 이미 publish된 KV는 일반 radix 항목 |
 | Selective | Always의 조건 + 두 가지 사전 고정 gate: P1의 해당 길이 DRAM JIT 복구-재계산 차가 유리하고, 복원 후 1,088 slots 이상 남아야 함. | 새 정책은 기존 안전 제약을 완화하지 않음 |
 
-1,088은 P2의 1,025-token cold 요청을 64-token page로 올림한 **예시 여유량**이다. P1 수치(1K −46.8ms, 2K +99.5ms)는 재계산 대비 요청 후 복구 비용의 과거 중앙값으로, “지금 미리 올리면 얼마나 이득인가”의 정답이 아니다. 미래 도착 시각이나 미래 input suffix, case 이름은 정책에 노출하지 않았다. 이 heuristic은 새로운 일반해가 아니라 검증할 가설이다.
+1,088은 P2의 1,025-token cold 요청을 64-token page로 올림한 **예시 여유량**이다. 비공개 선행 측정 P1 수치(1K −46.8ms, 2K +99.5ms)는 재계산 대비 요청 후 복구 비용의 과거 중앙값으로, “지금 미리 올리면 얼마나 이득인가”의 정답이 아니다. 미래 도착 시각이나 미래 input suffix, case 이름은 정책에 노출하지 않았다. 이 heuristic은 새로운 일반해가 아니라 검증할 가설이다.
 
 ### 2. 같은 실험을 세 번 달리 실행하는 법
 
@@ -58,7 +58,7 @@ TTFT = 클라이언트가 실제 POST를 보내기 시작해 첫 output token SS
 - **같은 tight + 정답:** A에 대한 Always 대비 Selective TTFT 차이(Always−Selective)는 -132.0ms. 공간이 빠듯하다는 이유로 정답까지 보류할 수 있다.
 - **wide + 오보:** Selective의 미사용량 2048토큰. headroom만 넓다고 힌트가 맞는 건 아니다.
 - **1K cost gate 반례:** 사후 복구가 재계산보다 비싸다는 P1 결과로 사전 복구를 거절했는데, 실제 정답 반환에서 Always−Selective는 -57.9ms. 사전/사후 복구의 비용 비교는 다른 문제다.
-- **경합:** 첫 토큰 이전에 두 real request가 시간상 겹친 실행은 9/9. Always의 native loading 도중 취소는 3회. B·A 각각의 TTFT와 실제 cache source를 보아야 하며, 이 관측이 외부 전송 버스의 물리 경합을 직접 식별하는 것은 아니다.
+- **경합:** 첫 토큰 이전에 두 real request가 시간상 겹친 실행은 9/9. Always의 native loading 도중 취소는 3회. B·A 각각의 TTFT와 실제 cache source를 보아야 하며, A의 Always−JIT 대응 TTFT는 세 시드에서 +139.9, +118.0, +218.3ms였다. Always는 힌트 2,048 tokens를 발행했지만 publish는 0이었고, A는 요청 도착 후 복구했다. 실험 overlay의 demand 우선 취소 규칙과 이미 시작한 native read를 즉시 중단할 수 없는 제약이 함께 작용한 관측이다. 외부 전송 버스의 물리 경합이나 취소된 bytes를 독립적으로 식별한 것은 아니다.
 
 ### 같은 동작이 나온 비교를 대조군으로 다시 보기
 
@@ -68,17 +68,15 @@ TTFT = 클라이언트가 실제 POST를 보내기 시작해 첫 output token SS
 
 경합에서 실험은 “서로 다른 두 real demand가 겹쳤다”와 두 요청이 외부 캐시를 사용했다는 것까지만 확인한다. Trace상의 대기시간만으로 실제 저장장치 대역폭 경쟁이나 개별 취소 read 물리 바이트를 분리할 수 없다.
 
-### 6. 어떤 문장까지 신청서에 넣을 수 있나?
+### 6. 해석의 범위
 
-> SGLang Direct Linker의 기존 복구 경로에 로컬 전용 사전 힌트를 연결하고, 실제 GPU에서 동일한 세션 KV가 요청 전 도착하는지 검증했습니다. JIT·항상 사전복구·선택적 사전복구를 비교해, 힌트 적중 때 줄어드는 요청 대기와 오보 때 낭비되는 복구량을 분리했습니다. 다음 단계는 서버가 실제로 볼 수 있는 세션 이벤트와 demand 여유량을 이용해, 잘못된 사전 복구와 놓친 복구 기회 사이의 기준을 정하는 것입니다. 공식 AgentX Weka/SSD 환경에서 다른 요청의 지연 및 처리량을 함께 검증하겠습니다.
-
-현재 증거로 “평균/꼬리 성능에서 새 정책이 항상 우수하다”, “SSD read bytes가 줄었다”, “트래픽이 없었다”, “이 gate가 최적이다”라고 쓸 수 없다. 한 GPU, 한 소형 모델, 짧은 생성, 통제된 tool gap과 소수 seeds; 실제로 자주 발생하는 상황의 비중을 추정하지 않았다. P1의 복구 비용과 P3의 제어 경로는 근거로 쓰되 새로운 사전복구 아이디어 자체가 최초라는 주장도 하지 않는다.
+한 GPU, 한 소형 모델, 짧은 생성, 통제된 tool gap과 소수 seeds를 사용했다. 평균/꼬리 성능, 물리 SSD bytes, 최적 gate, 실제 워크로드에서의 발생 빈도는 이 실험으로 확정하지 않는다. 요구 요청을 우선하는 방식, 읽기 예약 및 취소의 세부 설계를 추가로 검증할 필요가 있다.
 
 ### 7. 재현과 검사
 
-PREREG.md는 결과 전 고정한 방법; pre-run.sha256은 코드 지문. run_matrix.py와 run.sh는 시작·종료와 순서, p4.py는 입력/시간/원시 SSE, overlay/는 실제 게이트 및 로컬 제어. analyze.py가 summary.csv, triples.csv, individual.csv, runs.csv를 다시 만든다. visual.py는 동일 CSV로 도해를 만든다. working directory는 기존 ModelScope-RTX3080 폴더의 자식 디렉터리로 둔다. SHA256SUMS로 패키지 확인. 서버/툴의 변경은 격리된 overlay에 국한. 공개 GitHub·대회 신청서에는 변경하지 않았다.
+PREREG.md는 측정 전에 고정한 실험 계획이다. run_matrix.py와 run.sh는 실행 순서, p4.py는 요청 및 측정, overlay/는 실험 gate와 제어 경로를 담는다. analyze.py는 원시 로그로 CSV를 생성하는 코드이며 원시 로그는 공개하지 않았다. 공개 CSV의 통계 재계산은 상위 폴더의 verify_csv.py로 실행할 수 있다.
 
 - 실제 client 전송 오차: 전체 측정 실행별 max 오차 중앙값 0.7ms, 최대 56.7ms. 절대시각을 강제해도 실제 도착까지 완전히 같다고 가정하지 않는다.
-- GPU free 슬롯: [2560, 5376]. 요청별·seed별 결과와 warm manifest는 첨부 CSV/JSON 참고.
+- GPU free 슬롯: [2560, 5376]. 요청별·seed별 결과와 warm manifest는 공개 CSV 참고.
 
-기획서 표현 예시와 보류할 주장: PROPOSAL_EVIDENCE_KO.md. 세부 준비 이력: FIXTURE_NOTE.md, FIXTURE_OUTCOME.md.
+세부 실험 준비 기록: FIXTURE_NOTE.md, FIXTURE_OUTCOME.md.

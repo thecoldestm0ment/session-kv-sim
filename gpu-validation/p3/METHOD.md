@@ -1,10 +1,10 @@
-# P3 / P1–P2 다음: 실제 요청보다 앞서 GPU KV 복구 가능한가?
+# P3: 실제 요청 도착 전 GPU KV 복구 실험 방법
 
 ## 고정 엔진의 실제 호출 경로
 - Scheduler._prefetch_kvcache (managers/scheduler.py 4868–4880): queued real Req → linker.prefetch(req). 공개 API에서 별도 진짜 선복구 제어 메시지를 찾지 못했다. prefetch 명칭이 미래 요청 예측을 뜻하는 것이 아니다.
 - UnifiedCacheLinkerWrapper.prefetch (mem_cache/unified_cache/unified_cache_linker.py 794–889): Req의 observed IDs, namespace, prefix probe, page hashes, CacheRequestHandle; lookup 및 anchor ref. _admit_prefetch 1122–1181은 eviction까지 수행할 수 있다. _start_prefetch_load 1182–1237은 slot 할당 후 backend Future를 제출한다. _finish_prefetch 1238–1311은 native future 종료 후 success이면 실제 radix KV를 insert하고 load-token counter를 올리며, discard면 ABORT하고 anchor ref를 해제한다. 완료되지 않은 private slots는 재사용할 수 없다 (prefetch_size, _cancel_prefetch, release_request).
 - mooncake_direct_linker.py 594–610, 753–789: load queue에는 Future와 실제 transfers가 들어가고, load_all_layers 결과를 Future로 보내는 동작. Future success 이후 radix publish/probe를 확인하는 이유다.
-- scheduler tick의 _process_hicache_events 및 cache check_hicache_events가 완료를 drain한다. Layer-wise request-owned load와 backend SSD→DRAM touch/prefetch 역시 VRAM resident-before-arrival와 별개이다. 해당 버전에서 GPU-ready pre-arrival public interface가 완성돼 있다고 주장하지 않는다. 원문 추출·파일 SHA256은 code-audit.txt.
+- scheduler tick의 _process_hicache_events 및 cache check_hicache_events가 완료를 drain한다. Layer-wise request-owned load와 backend SSD→DRAM touch/prefetch 역시 VRAM resident-before-arrival와 별개이다. 해당 버전에서 GPU-ready pre-arrival public interface가 완성돼 있다고 주장하지 않는다. 고정 upstream commit과 함수/라인을 위에 명시했다. 별도의 원문 추출 및 코드 감사 로그는 공개하지 않는다.
 
 ## 실험 구현 경계
 원본 engine checkout은 수정하지 않는다. P3 폴더의 sitecustomize import overlay로 Scheduler class의 세 entry point만 가로챈다. localhost-only, management auth는 매 실행 생성된 일회성 임의 key로 정상 인증하고 외부에는 제공하지 않는다. 기존 set_internal_state 숫자-only RPC는 본 실험에서 private command file로 전달하는 trigger다. 이는 프로덕션 서비스 API가 아니다.
@@ -17,7 +17,7 @@ cancel/expiry/on-demand: loading 시 discard flag, native cancel 요청, native 
 
 ## 두 단계의 실제 GPU 실험
 1. readiness-gated 기능 검증(attempt2): 원래 A를 실제 생성하고 pressure를 가해 external로 밀어낸 후 Linker-on native JIT baseline과 힌트를 비교. hint의 native publication 및 probe를 확인하고 나서 돌아오는 요청을 보냈다. 이 단계는 오직 실제 pre-arrival residency와 중복 load 부재를 증명한다. attempt1의 403은 원래 admin endpoint 보호 기능이 정상 작동한 것이다. attempt2 첫 script는 metadata의 생략된 storage=0 필드 때문에 verdict false로 출력했으나, raw Prometheus delta, GPU device hit 및 동일 output으로 독립 재검산한다.
-2. fixed 500ms 비교: seed마다 새 서버+master에서 같은 초기 A, GPU hot, 3개의 pressure bank, 워밍 demand restoration, 같은 pressure를 재생한다. baseline/hint 모두 Linker-on DRAM. t0에 no-op poll 또는 hint. t0+400ms poll/metrics를 둘 다 수행. real continuation은 **ready 여부와 무관하게 t0+500ms**에 송신. A의 알려진 prior 2049-token input에서 정확히 2048 page-aligned KV; future request는 prior와 관측된 output 및 새로운 테스트 token으로 구성. 사전에 알고 있는 cache key만 hint하고 실제 도착은 독립적 실험 조건이다. baseline과 hint의 pre-arrival counter, 실제 arrival 뒤 counter, device hit, 동일 prompt/출력, pre-arrival timestamp, 실제 client offset, 동일 pre-hint allocator free 비교.
+2. fixed 500ms 비교: seed마다 새 서버+master에서 같은 초기 A, GPU hot, 3개의 pressure bank, 워밍 demand restoration, 같은 pressure를 재생한다. baseline/hint 모두 Linker-on DRAM, `load_mode=prefetch`, `prefetch_policy=wait_complete`. 기본 `layer_wise` 모드와 직접 비교하지 않았다. t0에 no-op poll 또는 hint. t0+400ms poll/metrics를 둘 다 수행. real continuation은 **ready 여부와 무관하게 t0+500ms**에 송신. A의 알려진 prior 2049-token input에서 정확히 2048 page-aligned KV; future request는 prior와 관측된 output 및 새로운 테스트 token으로 구성. 사전에 알고 있는 cache key만 hint하고 실제 도착은 독립적 실험 조건이다. baseline과 hint의 pre-arrival counter, 실제 arrival 뒤 counter, device hit, 동일 prompt/출력, pre-arrival timestamp, 실제 client offset, 동일 pre-hint allocator free 비교.
 3. 작은 failure-mode 검증: duplicate, cancel/drain, short TTL, mismatch, demand overlap. 정책 unit tests와 실제 GPU control test를 명확히 구분한다.
 
 ## 한계

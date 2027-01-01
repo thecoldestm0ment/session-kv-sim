@@ -10,7 +10,7 @@
 
 **GPU 初步实测（2027-01-01）**
 
-在 RTX 3080、Qwen3-0.6B、SGLang Direct Linker 和 Mooncake 上验证了真实请求到达前的 KV 恢复。三组配对实验中，总逻辑恢复量同为 2048 tokens，请求到达后的恢复量由 2048 降至 0，TTFT 配对降幅中位数为 111.1ms。随后进行 54 次 GPU 运行（18 组匹配对照），发现固定选择门槛既能避免部分无效恢复，也会错过有用的恢复机会。此为 DRAM 后端的受控功能验证，并非官方 SSD/Weka 性能评测。[实测证据与代码](gpu-validation/README.zh-CN.md)。
+在 RTX 3080、Qwen3-0.6B、SGLang Direct Linker 和 Mooncake 上验证了真实请求到达前的 KV 恢复。与 Linker `prefetch + wait_complete` 模式下的到达后恢复相比，三组配对实验中，总逻辑恢复量同为 2048 tokens，请求到达后的恢复量由 2048 降至 0，TTFT 配对降幅中位数为 111.1ms。随后进行 54 次 GPU 运行（18 组匹配对照），发现固定选择门槛既能避免部分无效恢复，也会错过有用的恢复机会。在竞争请求场景中，Always 的续轮 TTFT 比 JIT 高 118–218ms，该结果涉及实验中的取消规则与读取重叠。此为 DRAM 后端的受控功能验证，并非官方 SSD/Weka 性能评测。[实测证据与代码](gpu-validation/README.zh-CN.md)。
 
 ![会话 A 的一次往返：回答结束后，A 运行工具期间它的 KV 被挤出 L1；A 返回后先等待空间，再从 L3 读取缺失的 KV，最后输出首个 token](docs/img/overview.zh-CN.svg)
 

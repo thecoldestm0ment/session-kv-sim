@@ -24,7 +24,7 @@ P3 · RTX 3080 · Qwen3-0.6B · 2027-01-01
 | 1 | 184.0 | 86.4 | 97.6 | 684.6 / 588.9 | 386.0 | 2048.0 / 2048.0 | 2048.0 / 0.0 |
 | 2 | 180.9 | 69.9 | 111.1 | 683.5 / 570.1 | 403.0 | 2048.0 / 2048.0 | 2048.0 / 0.0 |
 
-loaded tokens는 logical counter이며 물리 SSD bytes가 아니다. 모드 두 개 모두 Linker ON + 같은 backend. 여기서 기준은 실제 요청을 받아 읽는 native JIT; 완전한 공식 benchmark가 아님.
+loaded tokens는 logical counter이며 물리 SSD bytes가 아니다. 두 조건 모두 Linker ON, 동일 외부 DRAM backend, `load_mode=prefetch`, `prefetch_policy=wait_complete`. 기준은 실제 요청 도착 후 읽는 native JIT이며, 기본 `layer_wise` 모드 비교나 공식 평가가 아니다.
 
 | Seed / 모드 | pre-hint free slots | 실제 독립 도착 offset ms | storage wait ms | device hit | storage hit |
 |---|---:|---:|---:|---:|---:|
@@ -48,19 +48,15 @@ cancel은 running DMA를 중단시킨다는 뜻이 아니다. Future가 quiesce�
 
 ## 4. 선행 구현 대비
 
-- 고정 code에서 queued request 기반 native JIT와 실제 GPU radix publish를 식별했다. [SGLang #54180](https://github.com/sgl-project/sglang/pull/54180)의 현재 제안은 SSD→backend DRAM의 힌트이며 GPU-ready는 별개다. [#56242](https://github.com/sgl-project/sglang/pull/56242)의 owned는 이미 도착한 queued real request의 read를 private slot으로 받는 강한 후속 baseline이다. [Dynamo #17755](https://github.com/ai-dynamo/dynamo/issues/17755)도 worker warmup RFC라 일반적인 pre-arrival GPU warmup 자체가 새롭다는 주장은 피한다. METHOD.md와 code-audit.txt에 근거를 보존했다.
+- 고정 code에서 queued request 기반 native JIT와 실제 GPU radix publish를 식별했다. [SGLang #54180](https://github.com/sgl-project/sglang/pull/54180)의 현재 제안은 SSD→backend DRAM의 힌트이며 GPU-ready는 별개다. [#56242](https://github.com/sgl-project/sglang/pull/56242)의 owned는 이미 도착한 queued real request의 read를 private slot으로 받는 강한 후속 baseline이다. [Dynamo #17755](https://github.com/ai-dynamo/dynamo/issues/17755)도 worker warmup RFC라 일반적인 pre-arrival GPU warmup 자체가 새롭다는 주장은 피한다. 공개 METHOD.md에 고정 코드 경로와 선행 구현을 명시했다.
 
-## 5. 초기제안에 활용하는 법
+## 5. 후속 검증 및 한계
 
-“실제 SGLang의 native Linker에서 이미 관찰된 세션 prefix로 GPU 복구를 시작해 real resumed request 도착 전에 radix L1 hit를 확인했다. 같은 Linker-on 기준으로 total logical storage-load는 동일하지만 arrival 이후 load는 2048→0 tokens였다. 다음 연구는 이 경로를 실제 session event와 연결하고, 메모리와 외부 read의 여유·수요 요청을 함께 고려하여 언제 선복구를 하지 않는 것이 이득인지 검증하겠다.”
-
-**다음 검증 우선순위:** ① 실제 서버가 관측하는 tool/event의 causal hint schema 및 재사용/도착 uncertainty, ② 같은 Linker-on에서 두 세션 demand와 speculative read 간 queue contention, ③ expiry/late arrival/use-before-evict/bytes wasted, ④ request-owned 강한 대조 및 수요 우선의 native scheduler integration, ⑤ 팀 환경의 실제 SSD/AgentX Weka 및 official throughput.
-
-GPU 모델은 GDDR6X RTX3080이다. 이번 실행에서는 물리 DFS/SSD를 추가하지 않았다. hold-out trace의 hit rate, p95/throughput, multi-rank ownership, networking, 미래 입력 예측 및 생산 안정성을 검증하지 않았다.
+실제 서버가 관측하는 세션 이벤트의 causal hint, 두 세션 demand와 사전 복구 간 queue contention, expiry 및 사용 전 eviction, request-owned 방식과의 비교, 공식 SSD/AgentX Weka workload 검증이 남아 있다.
 
 ## 증거와 재현
 
-- METHOD.md, code-audit.txt, environment.txt: 핀된 엔진과 설계.
+- METHOD.md, environment.txt: 고정 엔진과 실험 설계.
 - fixed-individual.csv / fixed-pairs.csv: 원래 측정한 짝.
-- runs/: SSE·Prometheus snapshots·control events·native server logs. attempt1(403) 및 attempt2(metadata parser) 포함.
+- 원시 SSE, Prometheus, 제어 이벤트 및 서버 로그는 공개 자료에서 제외했다. 원시 로그가 필요한 `analyze.py`와 달리 상위 폴더의 `verify_csv.py`는 공개 CSV로 통계량을 재계산할 수 있다.
 - overlay/ / fixed.py / controls.py / runner / analyze.py / test_policy.py: 실험 및 검증 코드. Original source checkout은 그대로 유지.

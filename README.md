@@ -10,7 +10,7 @@ English | [한국어](README.ko.md) | [简体中文](README.zh-CN.md)
 
 **GPU pilot (2027-01-01)**
 
-A controlled SGLang Direct Linker / Mooncake run on RTX 3080 and Qwen3-0.6B validates restoring an already observed prefix **before the real inference request**. Three matched pairs reduced TTFT by a paired median of 111.1 ms with the same total logical 2,048 loaded tokens; after-arrival load was reduced from 2,048 to 0. Then 54 real GPU runs (18 matched triplets) revealed the limits of a fixed selective gate: preventing unused restores can also reject useful ones. This is a local DRAM-backed pilot, not the official SSD/Weka evaluation. [Evidence and code](gpu-validation/README.md).
+A controlled SGLang Direct Linker / Mooncake run on RTX 3080 and Qwen3-0.6B validates restoring an already observed prefix **before the real inference request**. Against arrival-time restoration with Linker `prefetch + wait_complete` (not default `layer_wise`), three matched pairs reduced TTFT by a paired median of 111.1 ms with the same total logical 2,048 loaded tokens; after-arrival load was reduced from 2,048 to 0. Then 54 real GPU runs (18 matched triplets) revealed the limits of a fixed selective gate: preventing unused restores can also reject useful ones. In a competing-demand fixture, the Always arm delayed the returning request by 118–218 ms relative to JIT, with both read cancellation and demand overlap involved. This is a local DRAM-backed pilot, not the official SSD/Weka evaluation. [Evidence and code](gpu-validation/README.md).
 
 ![One round trip of session A: the answer ends, A's KV is evicted from L1 while its tool runs, A returns and waits for space, the missing KV is read from L3, and the first token comes out](docs/img/overview.svg)
 
