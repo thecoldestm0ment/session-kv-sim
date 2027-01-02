@@ -4,7 +4,7 @@ English | [한국어](README.ko.md) | [简体中文](README.zh-CN.md)
 
 **When an LLM agent comes back from a tool call, how much of its wait can a better KV-cache policy remove?**
 
-This repository studies session-aware KV-cache orchestration in SGLang. It combines a CPU replay of 393 public Claude Code sessions with controlled GPU experiments in the native SGLang Direct Linker / Mooncake path, to determine when pre-arrival restoration helps and when it delays other requests.
+This repository studies session-aware KV-cache orchestration in SGLang. It combines a CPU replay of 393 public Claude Code sessions with controlled GPU experiments in the native SGLang Direct Linker / Mooncake path, to study the timing and resource trade-offs of pre-arrival restoration.
 
 ![GPU evidence: E1 default-mode comparison, P4 competing-demand timeline and paired TTFT deltas](docs/img/gpu-evidence.svg)
 
@@ -12,9 +12,9 @@ This repository studies session-aware KV-cache orchestration in SGLang. It combi
 
 - **P3:** in three matched pairs, restoring the already observed prefix before arrival removed 2,048 logical tokens from the post-arrival path without changing the total load; paired median TTFT fell by 111.1 ms against arrival-time restoration in the same prefetch mode.
 - **E1:** nine fresh runs, three matched triplets. Median TTFT was 329.8 ms (layer-wise JIT), 195.7 ms (prefetch JIT), and 75.7 ms (prefetch + hint). Paired median reduction: 122.6 ms within prefetch mode and 248.9 ms versus layer-wise JIT (mode change + hint). [E1 results and verifier](gpu-validation/e1/README.md).
-- **P4:** 54 runs across six scenarios show why headroom alone is insufficient. In the competing-demand fixture, Always delayed returning A by 118–218 ms relative to JIT, combining read overlap and the experimental cancellation rule. A fixed gate can also reject useful hints.
+- **P4:** 54 runs across six scenarios reveal how capacity and competing reads affect the value of early restoration. In the competing-demand fixture, Always delayed returning A by 118–218 ms relative to JIT, combining read overlap and the experimental cancellation rule. With the same tight headroom, a correct hint saved TTFT when accepted.
 
-The experiments use RTX 3080, Qwen3-0.6B, and external DRAM; they are not official physical SSD/Weka evaluations. [GPU methods, results and code](gpu-validation/README.md).
+These controlled experiments use RTX 3080, Qwen3-0.6B and external DRAM. Official physical SSD/Weka evaluation is the next step. [GPU methods, results and code](gpu-validation/README.md).
 
 ## CPU trace replay
 

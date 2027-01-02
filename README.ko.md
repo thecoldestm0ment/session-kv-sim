@@ -4,7 +4,7 @@
 
 **LLM agent가 도구를 쓰고 돌아왔을 때, KV cache 정책만 바꿔서 대기 시간을 얼마나 줄일 수 있을까?**
 
-SGLang의 세션 인식 KV cache 편성 문제를 연구하는 저장소입니다. 공개 Claude Code 세션 393개의 CPU 재생 실험과 실제 SGLang Direct Linker / Mooncake GPU 실험을 함께 수행해, 요청 전 KV 복구가 언제 유리하고 언제 다른 요청을 지연시키는지 분석합니다.
+SGLang의 세션 인식 KV cache 편성 문제를 연구하는 저장소입니다. 공개 Claude Code 세션 393개의 CPU 재생 실험과 실제 SGLang Direct Linker / Mooncake GPU 실험을 함께 수행해, 복귀 시점과 자원 경합에 따라 요청 전 KV 복구의 효율이 어떻게 달라지는지 분석합니다.
 
 ![GPU 검증: E1 기본 모드 비교, P4 요청 경합 타임라인과 TTFT 대응 차이](docs/img/gpu-evidence.ko.svg)
 
@@ -12,9 +12,9 @@ SGLang의 세션 인식 KV cache 편성 문제를 연구하는 저장소입니�
 
 - **P3:** 세 대응 실험에서 이미 관측한 prefix를 요청 전에 복구해 요청 도착 후 논리 복구량을 2,048토큰에서 0으로 줄였습니다. 총 복구량은 같았으며, 동일 prefetch 모드의 요청 후 복구 대비 TTFT 감소량 중앙값은 111.1ms였습니다.
 - **E1:** 9회, 3개 대응 삼중 실험에서 TTFT 중앙값은 layer_wise JIT 329.8ms, prefetch JIT 195.7ms, 사전 복구 75.7ms였습니다. 대응 감소량 중앙값은 동일 prefetch 모드에서 122.6ms, 기본 layer_wise 대비 248.9ms(모드 변경 + 힌트 효과)입니다. [E1 결과와 검증](gpu-validation/e1/README.md).
-- **P4:** 여섯 시나리오에서 54회 비교했습니다. 요청 경합 조건에서 Always는 복귀 요청 A를 JIT보다 118~218ms 늦췄습니다. 읽기 겹침과 실험용 취소 규칙이 함께 작용했으며, 고정 선택 기준은 유용한 힌트까지 놓칠 수 있었습니다.
+- **P4:** 여섯 시나리오에서 54회 비교했습니다. 요청 경합 조건에서 Always는 복귀 요청 A를 JIT보다 118~218ms 늦췄습니다. 읽기 겹침과 실험용 취소 규칙이 함께 작용했습니다. 같은 메모리 압력에서도 올바른 힌트를 수용하면 복귀 TTFT를 줄일 수 있었습니다.
 
-RTX 3080, Qwen3-0.6B, 외부 DRAM 환경에서 수행한 통제 실험이며 공식 SSD/Weka 평가는 아닙니다. [GPU 실험 방법·결과·코드](gpu-validation/README.md).
+RTX 3080, Qwen3-0.6B, 외부 DRAM 환경에서 통제 실험을 수행했으며, 다음 단계에서는 공식 SSD/Weka 환경에서 검증할 계획입니다. [GPU 실험 방법·결과·코드](gpu-validation/README.md).
 
 ## CPU trace 재생
 

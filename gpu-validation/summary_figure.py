@@ -13,18 +13,18 @@ d=sorted(float(r["always"])-float(r["jit"]) for r in p4)
 assert [round(x,1) for x in m+paired]==[329.8,195.7,75.7,248.9,122.6]
 assert [round(x,1) for x in d]==[118.0,139.9,218.3]
 D={
-"en":dict(title="Pre-arrival KV restoration: benefit and interference",sub="SGLang Direct Linker · RTX 3080 · Qwen3-0.6B · external DRAM · matched microbenchmarks",
+"en":dict(title="Pre-arrival KV restoration: timing and contention",sub="SGLang Direct Linker · RTX 3080 · Qwen3-0.6B · external DRAM · matched microbenchmarks",
 a="A   Default mode vs. pre-arrival restoration",at="Median TTFT (ms); 3 matched seeds per arm",arms=["Layer-wise JIT","Prefetch JIT","Prefetch + hint"],axis="TTFT (ms)",p1="Mode + hint",p2="Hint alone (same mode)",delta="Paired median TTFT change",
-b="B   Speculative reads can delay returning requests",bt="P4 competing-demand fixture · target event times",ev=["Start hint","B arrives","A returns"],ev2=["2,048 tokens","cancel requested","re-read needed"],note="The canceled hint did not publish its KV.",note2="Running native reads cannot be assumed to stop immediately.",dot="Returning A: Always − JIT (ms)",foot="E1/P4 released CSVs · all token counts are logical, not physical SSD bytes. Not an official SSD/Weka benchmark.",
-tag="3 paired seeds",goal="No universal policy win is established."),
+b="B   Recovery cost under competing demand",bt="P4 competing-demand fixture · target event times",ev=["Start hint","B arrives","A returns"],ev2=["2,048 tokens","cancel requested","re-read needed"],note="A canceled hint needs a fresh on-demand restore.",note2="In-flight reads can occupy the queue until completion.",dot="Returning A: Always − JIT (ms)",foot="E1/P4 released CSVs · logical KV tokens · controlled external DRAM experiments; SSD/Weka evaluation planned.",
+tag="3 paired seeds",goal="Next: schedule recovery around demand and return timing."),
 "ko":dict(title="요청 전 KV 복구의 이득과 읽기 경합 비용",sub="SGLang Direct Linker · RTX 3080 · Qwen3-0.6B · 외부 DRAM · 대응 마이크로벤치마크",
 a="A   기본 모드와 요청 전 복구 비교",at="TTFT 중앙값(ms) · 조건별 대응 시드 3개",arms=["Layer-wise JIT","Prefetch JIT","Prefetch + 힌트"],axis="TTFT (ms)",p1="모드 변경 + 힌트",p2="같은 모드에서 힌트만",delta="대응 TTFT 변화량 중앙값",
-b="B   미리 읽기가 복귀 요청을 늦출 수도 있다",bt="P4 경합 실험 · 목표 이벤트 시각",ev=["힌트 발행","B 도착","A 복귀"],ev2=["2,048토큰","취소 요청","다시 읽기"],note="취소된 힌트는 GPU 캐시에 publish되지 않았다.",note2="이미 진행 중인 읽기가 즉시 멈춘다고 보장할 수 없다.",dot="복귀 A: Always − JIT (ms)",foot="E1/P4 공개 CSV 기준 · 토큰은 논리적 복구량이며 물리 SSD bytes가 아님. 공식 SSD/Weka 평가가 아님.",
-tag="대응 시드 3개",goal="정책의 모든 조건에서의 우위를 입증한 것은 아니다."),
+b="B   요청 경합 시 복구 비용",bt="P4 경합 실험 · 목표 이벤트 시각",ev=["힌트 발행","B 도착","A 복귀"],ev2=["2,048토큰","취소 요청","다시 읽기"],note="취소된 힌트의 복구 결과가 폐기돼 A는 재복구한다.",note2="진행 중인 읽기는 완료될 때까지 큐를 점유할 수 있다.",dot="복귀 A: Always − JIT (ms)",foot="E1/P4 공개 CSV · 논리적 KV 복구량 · 외부 DRAM 실측, 향후 공식 SSD/Weka 환경에서 검증",
+tag="대응 시드 3개",goal="다음 단계: 복귀 시점과 읽기 경합을 고려한 정책 설계."),
 "zh-CN":dict(title="请求到达前恢复 KV：收益与读取竞争",sub="SGLang Direct Linker · RTX 3080 · Qwen3-0.6B · 外部 DRAM · 匹配微基准",
 a="A   默认加载模式与提前恢复对比",at="TTFT 中位数（ms）· 每组 3 个匹配 seed",arms=["Layer-wise JIT","Prefetch JIT","Prefetch + 提示"],axis="TTFT (ms)",p1="模式变化 + 提示",p2="同一模式，仅加提示",delta="配对 TTFT 变化中位数",
-b="B   提前读取也可能拖慢续轮请求",bt="P4 竞争请求场景 · 目标事件时间",ev=["发出提示","B 到达","A 返回"],ev2=["2,048 tokens","请求取消","需要重新读取"],note="被取消的提示读取结果没有发布到 GPU 缓存。",note2="已经开始的原生读取并不能保证立即停止。",dot="续轮 A：Always − JIT (ms)",foot="来自 E1/P4 公开 CSV · token 为逻辑恢复量，不是物理 SSD 字节数。非官方 SSD/Weka 评测。",
-tag="3 个匹配 seed",goal="不代表该策略在所有条件下都更优。")}
+b="B   竞争请求下的恢复代价",bt="P4 竞争请求场景 · 目标事件时间",ev=["发出提示","B 到达","A 返回"],ev2=["2,048 tokens","请求取消","需要重新读取"],note="提示结果被丢弃，A 到达后按需恢复。",note2="读取开始后可能持续占用队列直至完成。",dot="续轮 A：Always − JIT (ms)",foot="E1/P4 公开 CSV · 逻辑 KV token · 外部 DRAM 实测，后续在官方 SSD/Weka 环境验证。",
+tag="3 个匹配 seed",goal="下一步：结合会话返回时机与读取竞争设计策略。")}
 def make(lang,t):
     s=['<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="650" viewBox="0 0 1280 650" role="img">','<title>'+html.escape(t["title"])+'</title>','<desc>'+html.escape(t["sub"])+'</desc>']
     def rect(x,y,w,h,fill,rx=0):s.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}"/>')

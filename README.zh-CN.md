@@ -4,7 +4,7 @@
 
 **LLM agent 调用完工具回来时，只靠改进 KV cache 策略，能省下多少等待时间？**
 
-本仓库研究 SGLang 中的会话感知 KV Cache 编排。结合 393 个公开 Claude Code 会话的 CPU trace 回放，以及 SGLang Direct Linker / Mooncake 原生路径上的受控 GPU 实验，分析提前恢复何时有收益、何时会拖慢其他请求。
+本仓库研究 SGLang 中的会话感知 KV Cache 编排。结合 393 个公开 Claude Code 会话的 CPU trace 回放，以及 SGLang Direct Linker / Mooncake 原生路径上的受控 GPU 实验，分析会话返回时机与资源竞争对提前恢复收益的影响。
 
 ![GPU 实测：E1 默认模式对照、P4 竞争请求时序及 TTFT 配对差值](docs/img/gpu-evidence.zh-CN.svg)
 
@@ -12,9 +12,9 @@
 
 - **P3：** 三组配对实验在请求到达前恢复已观测的前缀。到达后的逻辑恢复量由 2048 降至 0，总恢复量不变；与同一 prefetch 模式下的到达后恢复相比，TTFT 配对降幅中位数为 111.1ms。
 - **E1：** 新增 9 次运行（3 组匹配对照），layer_wise JIT、prefetch JIT 和提前恢复的 TTFT 中位数分别为 329.8、195.7、75.7ms。配对降幅中位数为同一 prefetch 模式下 122.6ms、相对默认 layer_wise 模式 248.9ms（模式变化与提示的共同效果）。[E1 结果与校验](gpu-validation/e1/README.zh-CN.md)。
-- **P4：** 六种场景共 54 次运行。在竞争请求场景中，Always 的续轮 A 的 TTFT 比 JIT 高 118–218ms，涉及读取重叠和实验中的取消规则。固定门槛也可能错过有用的提示。
+- **P4：** 六种场景共 54 次运行。在竞争请求场景中，Always 的续轮 A 的 TTFT 比 JIT 高 118–218ms，涉及读取重叠和实验中的取消规则。在相同显存压力下，正确提示被接受时，续轮 TTFT 可以缩短。
 
-这些结果来自 RTX 3080、Qwen3-0.6B 和外部 DRAM 的受控实验，不是官方物理 SSD/Weka 性能评测。[GPU 实验方法、结果与代码](gpu-validation/README.zh-CN.md)。
+这些受控实验采用 RTX 3080、Qwen3-0.6B 和外部 DRAM；下一步计划使用官方物理 SSD/Weka 环境验证。[GPU 实验方法、结果与代码](gpu-validation/README.zh-CN.md)。
 
 ## CPU trace 回放
 

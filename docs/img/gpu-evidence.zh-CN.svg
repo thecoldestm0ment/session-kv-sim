@@ -7,7 +7,7 @@
 <line x1="40" y1="102" x2="1240" y2="102" stroke="#b8c6d1" stroke-width="1.5"/>
 <text x="40" y="145" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="22" font-weight="700" fill="#21364a" text-anchor="start">A   默认加载模式与提前恢复对比</text>
 <text x="40" y="174" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="16" font-weight="400" fill="#5d6b77" text-anchor="start">TTFT 中位数（ms）· 每组 3 个匹配 seed</text>
-<text x="700" y="145" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="22" font-weight="700" fill="#21364a" text-anchor="start">B   提前读取也可能拖慢续轮请求</text>
+<text x="700" y="145" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="22" font-weight="700" fill="#21364a" text-anchor="start">B   竞争请求下的恢复代价</text>
 <text x="700" y="174" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="16" font-weight="400" fill="#5d6b77" text-anchor="start">P4 竞争请求场景 · 目标事件时间</text>
 <line x1="674" y1="126" x2="674" y2="562" stroke="#dce3e8" stroke-width="1"/>
 <line x1="224.0" y1="195" x2="224.0" y2="365" stroke="#e5ebf0" stroke-width="1"/>
@@ -52,8 +52,8 @@
 <text x="1164" y="209" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="18" font-weight="700" fill="#4d79a4" text-anchor="middle">+65 ms</text>
 <text x="1164" y="270" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="16" font-weight="700" fill="#21364a" text-anchor="middle">A 返回</text>
 <text x="1164" y="294" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="15" font-weight="400" fill="#5d6b77" text-anchor="middle">需要重新读取</text>
-<text x="700" y="332" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="16" font-weight="600" fill="#21364a" text-anchor="start">被取消的提示读取结果没有发布到 GPU 缓存。</text>
-<text x="700" y="355" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="15" font-weight="400" fill="#5d6b77" text-anchor="start">已经开始的原生读取并不能保证立即停止。</text>
+<text x="700" y="332" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="16" font-weight="600" fill="#21364a" text-anchor="start">提示结果被丢弃，A 到达后按需恢复。</text>
+<text x="700" y="355" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="15" font-weight="400" fill="#5d6b77" text-anchor="start">读取开始后可能持续占用队列直至完成。</text>
 <line x1="700" y1="377" x2="1238" y2="377" stroke="#dce3e8" stroke-width="1"/>
 <text x="700" y="406" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="18" font-weight="700" fill="#21364a" text-anchor="start">续轮 A：Always − JIT (ms)</text>
 <text x="1238" y="404" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="14" font-weight="400" fill="#5d6b77" text-anchor="end">3 个匹配 seed</text>
@@ -79,7 +79,7 @@
 <circle cx="1145.3754484400001" cy="463" r="7" fill="#c15b47" stroke="#ffffff" stroke-width="2"/>
 <line x1="1145.3754484400001" y1="456" x2="1145.3754484400001" y2="448" stroke="#c15b47" stroke-width="1"/>
 <text x="1145.3754484400001" y="443" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="15" font-weight="700" fill="#c15b47" text-anchor="middle">+218.3</text>
-<text x="700" y="550" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="15" font-weight="400" fill="#536777" text-anchor="start">不代表该策略在所有条件下都更优。</text>
+<text x="700" y="550" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="15" font-weight="400" fill="#536777" text-anchor="start">下一步：结合会话返回时机与读取竞争设计策略。</text>
 <rect x="0" y="580" width="1280" height="70" rx="0" fill="#f3f6f8"/>
-<text x="40" y="613" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="16" font-weight="400" fill="#5d6b77" text-anchor="start">来自 E1/P4 公开 CSV · token 为逻辑恢复量，不是物理 SSD 字节数。非官方 SSD/Weka 评测。</text>
+<text x="40" y="613" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="16" font-weight="400" fill="#5d6b77" text-anchor="start">E1/P4 公开 CSV · 逻辑 KV token · 外部 DRAM 实测，后续在官方 SSD/Weka 环境验证。</text>
 </svg>

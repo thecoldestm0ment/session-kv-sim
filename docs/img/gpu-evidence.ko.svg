@@ -7,7 +7,7 @@
 <line x1="40" y1="102" x2="1240" y2="102" stroke="#b8c6d1" stroke-width="1.5"/>
 <text x="40" y="145" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="22" font-weight="700" fill="#21364a" text-anchor="start">A   기본 모드와 요청 전 복구 비교</text>
 <text x="40" y="174" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="16" font-weight="400" fill="#5d6b77" text-anchor="start">TTFT 중앙값(ms) · 조건별 대응 시드 3개</text>
-<text x="700" y="145" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="22" font-weight="700" fill="#21364a" text-anchor="start">B   미리 읽기가 복귀 요청을 늦출 수도 있다</text>
+<text x="700" y="145" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="22" font-weight="700" fill="#21364a" text-anchor="start">B   요청 경합 시 복구 비용</text>
 <text x="700" y="174" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="16" font-weight="400" fill="#5d6b77" text-anchor="start">P4 경합 실험 · 목표 이벤트 시각</text>
 <line x1="674" y1="126" x2="674" y2="562" stroke="#dce3e8" stroke-width="1"/>
 <line x1="224.0" y1="195" x2="224.0" y2="365" stroke="#e5ebf0" stroke-width="1"/>
@@ -52,8 +52,8 @@
 <text x="1164" y="209" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="18" font-weight="700" fill="#4d79a4" text-anchor="middle">+65 ms</text>
 <text x="1164" y="270" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="16" font-weight="700" fill="#21364a" text-anchor="middle">A 복귀</text>
 <text x="1164" y="294" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="15" font-weight="400" fill="#5d6b77" text-anchor="middle">다시 읽기</text>
-<text x="700" y="332" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="16" font-weight="600" fill="#21364a" text-anchor="start">취소된 힌트는 GPU 캐시에 publish되지 않았다.</text>
-<text x="700" y="355" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="15" font-weight="400" fill="#5d6b77" text-anchor="start">이미 진행 중인 읽기가 즉시 멈춘다고 보장할 수 없다.</text>
+<text x="700" y="332" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="16" font-weight="600" fill="#21364a" text-anchor="start">취소된 힌트의 복구 결과가 폐기돼 A는 재복구한다.</text>
+<text x="700" y="355" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="15" font-weight="400" fill="#5d6b77" text-anchor="start">진행 중인 읽기는 완료될 때까지 큐를 점유할 수 있다.</text>
 <line x1="700" y1="377" x2="1238" y2="377" stroke="#dce3e8" stroke-width="1"/>
 <text x="700" y="406" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="18" font-weight="700" fill="#21364a" text-anchor="start">복귀 A: Always − JIT (ms)</text>
 <text x="1238" y="404" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="14" font-weight="400" fill="#5d6b77" text-anchor="end">대응 시드 3개</text>
@@ -79,7 +79,7 @@
 <circle cx="1145.3754484400001" cy="463" r="7" fill="#c15b47" stroke="#ffffff" stroke-width="2"/>
 <line x1="1145.3754484400001" y1="456" x2="1145.3754484400001" y2="448" stroke="#c15b47" stroke-width="1"/>
 <text x="1145.3754484400001" y="443" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="15" font-weight="700" fill="#c15b47" text-anchor="middle">+218.3</text>
-<text x="700" y="550" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="15" font-weight="400" fill="#536777" text-anchor="start">정책의 모든 조건에서의 우위를 입증한 것은 아니다.</text>
+<text x="700" y="550" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="15" font-weight="400" fill="#536777" text-anchor="start">다음 단계: 복귀 시점과 읽기 경합을 고려한 정책 설계.</text>
 <rect x="0" y="580" width="1280" height="70" rx="0" fill="#f3f6f8"/>
-<text x="40" y="613" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="16" font-weight="400" fill="#5d6b77" text-anchor="start">E1/P4 공개 CSV 기준 · 토큰은 논리적 복구량이며 물리 SSD bytes가 아님. 공식 SSD/Weka 평가가 아님.</text>
+<text x="40" y="613" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="16" font-weight="400" fill="#5d6b77" text-anchor="start">E1/P4 공개 CSV · 논리적 KV 복구량 · 외부 DRAM 실측, 향후 공식 SSD/Weka 환경에서 검증</text>
 </svg>
