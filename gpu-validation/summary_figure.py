@@ -14,15 +14,15 @@ assert [round(x,1) for x in m+paired]==[329.8,195.7,75.7,248.9,122.6]
 assert [round(x,1) for x in d]==[118.0,139.9,218.3]
 D={
 "en":dict(title="Pre-arrival KV restoration: timing and contention",sub="SGLang Direct Linker · RTX 3080 · Qwen3-0.6B · external DRAM · matched microbenchmarks",
-a="A   Default mode vs. pre-arrival restoration",at="Median TTFT (ms); 3 matched seeds per arm",arms=["Layer-wise JIT","Prefetch JIT","Prefetch + hint"],axis="TTFT (ms)",p1="Mode + hint",p2="Hint alone (same mode)",delta="Paired median TTFT change",
+a="A   Hint effect, with the default mode as reference",at="Median TTFT (ms); 3 matched seeds per arm",arms=["Layer-wise JIT","Prefetch JIT","Prefetch + hint"],axis="TTFT (ms)",p1="vs. default layer-wise (mode + hint)",p2="Hint effect (same prefetch mode)",delta="Paired median TTFT change",
 b="B   Recovery cost under competing demand",bt="P4 competing-demand fixture · target event times",ev=["Start hint","B arrives","A returns"],ev2=["2,048 tokens","cancel requested","re-read needed"],note="A canceled hint needs a fresh on-demand restore.",note2="In-flight reads can occupy the queue until completion.",dot="Returning A: Always − JIT (ms)",foot="E1/P4 released CSVs · logical KV tokens · controlled external DRAM experiments; SSD/Weka evaluation planned.",
 tag="3 paired seeds",goal="Next: schedule recovery around demand and return timing."),
 "ko":dict(title="요청 전 KV 복구의 이득과 읽기 경합 비용",sub="SGLang Direct Linker · RTX 3080 · Qwen3-0.6B · 외부 DRAM · 대응 마이크로벤치마크",
-a="A   기본 모드와 요청 전 복구 비교",at="TTFT 중앙값(ms) · 조건별 대응 시드 3개",arms=["Layer-wise JIT","Prefetch JIT","Prefetch + 힌트"],axis="TTFT (ms)",p1="모드 변경 + 힌트",p2="같은 모드에서 힌트만",delta="대응 TTFT 변화량 중앙값",
+a="A   요청 전 복구 효과와 기본 모드 참고값",at="TTFT 중앙값(ms) · 조건별 대응 시드 3개",arms=["Layer-wise JIT","Prefetch JIT","Prefetch + 힌트"],axis="TTFT (ms)",p1="기본 layer_wise 대비(모드 + 힌트)",p2="사전 복구 효과(같은 prefetch 모드)",delta="대응 TTFT 변화량 중앙값",
 b="B   요청 경합 시 복구 비용",bt="P4 경합 실험 · 목표 이벤트 시각",ev=["힌트 발행","B 도착","A 복귀"],ev2=["2,048토큰","취소 요청","다시 읽기"],note="취소된 힌트의 복구 결과가 폐기돼 A는 재복구한다.",note2="진행 중인 읽기는 완료될 때까지 큐를 점유할 수 있다.",dot="복귀 A: Always − JIT (ms)",foot="E1/P4 공개 CSV · 논리적 KV 복구량 · 외부 DRAM 실측, 향후 공식 SSD/Weka 환경에서 검증",
 tag="대응 시드 3개",goal="다음 단계: 복귀 시점과 읽기 경합을 고려한 정책 설계."),
 "zh-CN":dict(title="请求到达前恢复 KV：收益与读取竞争",sub="SGLang Direct Linker · RTX 3080 · Qwen3-0.6B · 外部 DRAM · 匹配微基准",
-a="A   默认加载模式与提前恢复对比",at="TTFT 中位数（ms）· 每组 3 个匹配 seed",arms=["Layer-wise JIT","Prefetch JIT","Prefetch + 提示"],axis="TTFT (ms)",p1="模式变化 + 提示",p2="同一模式，仅加提示",delta="配对 TTFT 变化中位数",
+a="A   提前恢复效果与默认模式参考值",at="TTFT 中位数（ms）· 每组 3 个匹配 seed",arms=["Layer-wise JIT","Prefetch JIT","Prefetch + 提示"],axis="TTFT (ms)",p1="相对默认 layer_wise（模式 + 提示）",p2="提前恢复效果（同一 prefetch 模式）",delta="配对 TTFT 变化中位数",
 b="B   竞争请求下的恢复代价",bt="P4 竞争请求场景 · 目标事件时间",ev=["发出提示","B 到达","A 返回"],ev2=["2,048 tokens","请求取消","需要重新读取"],note="提示结果被丢弃，A 到达后按需恢复。",note2="读取开始后可能持续占用队列直至完成。",dot="续轮 A：Always − JIT (ms)",foot="E1/P4 公开 CSV · 逻辑 KV token · 外部 DRAM 实测，后续在官方 SSD/Weka 环境验证。",
 tag="3 个匹配 seed",goal="下一步：结合会话返回时机与读取竞争设计策略。")}
 def make(lang,t):
@@ -51,8 +51,8 @@ def make(lang,t):
         txt(645,y+6,f"{val:.1f}",19,700,c,"end")
     ln(40,435,646,435,"#dce3e8",1)
     txt(40,463,t["delta"],16,600,color="#536777")
-    txt(40,493,f"−{paired[0]:.1f} ms",24,700,"#4d79a4");txt(40,517,t["p1"],15,400)
-    txt(352,493,f"−{paired[1]:.1f} ms",24,700,"#16847f");txt(352,517,t["p2"],15,400)
+    txt(40,493,f"−{paired[1]:.1f} ms",24,700,"#16847f");txt(40,517,t["p2"],15,400)
+    txt(352,493,f"−{paired[0]:.1f} ms",20,700,"#637585");txt(352,517,t["p1"],15,400)
     # Timeline: proportional event positions only; no invented read duration.
     tx=[730,930,1164]; yy=236
     ln(tx[0],yy,tx[-1],yy,"#8b9dad",2);s.append(f'<path d="M{tx[-1]-3} {yy-5} L{tx[-1]+6} {yy} L{tx[-1]-3} {yy+5}" fill="#8b9dad"/>')

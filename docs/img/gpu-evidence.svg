@@ -5,7 +5,7 @@
 <text x="40" y="48" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="32" font-weight="700" fill="#132c42" text-anchor="start">Pre-arrival KV restoration: timing and contention</text>
 <text x="40" y="79" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="17" font-weight="400" fill="#5d6b77" text-anchor="start">SGLang Direct Linker · RTX 3080 · Qwen3-0.6B · external DRAM · matched microbenchmarks</text>
 <line x1="40" y1="102" x2="1240" y2="102" stroke="#b8c6d1" stroke-width="1.5"/>
-<text x="40" y="145" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="22" font-weight="700" fill="#21364a" text-anchor="start">A   Default mode vs. pre-arrival restoration</text>
+<text x="40" y="145" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="22" font-weight="700" fill="#21364a" text-anchor="start">A   Hint effect, with the default mode as reference</text>
 <text x="40" y="174" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="16" font-weight="400" fill="#5d6b77" text-anchor="start">Median TTFT (ms); 3 matched seeds per arm</text>
 <text x="700" y="145" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="22" font-weight="700" fill="#21364a" text-anchor="start">B   Recovery cost under competing demand</text>
 <text x="700" y="174" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="16" font-weight="400" fill="#5d6b77" text-anchor="start">P4 competing-demand fixture · target event times</text>
@@ -34,10 +34,10 @@
 <text x="645" y="346" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="19" font-weight="700" fill="#16847f" text-anchor="end">75.7</text>
 <line x1="40" y1="435" x2="646" y2="435" stroke="#dce3e8" stroke-width="1"/>
 <text x="40" y="463" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="16" font-weight="600" fill="#536777" text-anchor="start">Paired median TTFT change</text>
-<text x="40" y="493" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="24" font-weight="700" fill="#4d79a4" text-anchor="start">−248.9 ms</text>
-<text x="40" y="517" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="15" font-weight="400" fill="#21364a" text-anchor="start">Mode + hint</text>
-<text x="352" y="493" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="24" font-weight="700" fill="#16847f" text-anchor="start">−122.6 ms</text>
-<text x="352" y="517" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="15" font-weight="400" fill="#21364a" text-anchor="start">Hint alone (same mode)</text>
+<text x="40" y="493" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="24" font-weight="700" fill="#16847f" text-anchor="start">−122.6 ms</text>
+<text x="40" y="517" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="15" font-weight="400" fill="#21364a" text-anchor="start">Hint effect (same prefetch mode)</text>
+<text x="352" y="493" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="20" font-weight="700" fill="#637585" text-anchor="start">−248.9 ms</text>
+<text x="352" y="517" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="15" font-weight="400" fill="#21364a" text-anchor="start">vs. default layer-wise (mode + hint)</text>
 <line x1="730" y1="236" x2="1164" y2="236" stroke="#8b9dad" stroke-width="2"/>
 <path d="M1161 231 L1170 236 L1161 241" fill="#8b9dad"/>
 <circle cx="730" cy="236" r="7" fill="#16847f"/>
