@@ -34,7 +34,7 @@
 
 ### 复现和限制
 
-目录包含本地 scheduler overlay、实验客户端、运行脚本模板、配对 CSV 和验证脚本。运行 `python verify_csv.py` 可离线重算统计量；在 `p3/` 执行 `python -m unittest -v test_policy` 可运行 9 个状态机测试。GPU 复现实验需要固定版本的 CUDA/PyTorch/SGLang/Mooncake、本地模型路径和独立环境，详见英文 README。原始私有日志及模型权重未公开；各阶段的 `analyze.py` 需要原始日志，公开 CSV 可直接通过 `verify_csv.py` 重算。详细阶段报告及 P3 方法说明为韩文，本页和英文 README 提供实验概述。
+目录包含本地 scheduler overlay、实验客户端、运行脚本模板、配对 CSV 和验证脚本。运行 `python verify_csv.py` 可离线重算统计量；在 `p3/` 执行 `python -m unittest -v test_policy` 可运行 9 个状态机测试。GPU 复现实验需要固定版本的 CUDA/PyTorch/SGLang/Mooncake、本地模型路径和独立环境，详见英文 README。根目录 GPU 实测总览图可以通过 `python gpu-validation/summary_figure.py` 从 E1 和 P4 的公开 CSV 重新生成。原始私有日志及模型权重未公开；各阶段的 `analyze.py` 需要原始日志，公开 CSV 可直接通过 `verify_csv.py` 重算。详细阶段报告及 P3 方法说明为韩文，本页和英文 README 提供实验概述。
 
 P3/P4 在发布准备中重算了 CSV、执行了单元测试和语法检查；E1 为后续实测，有单独的离线校验脚本。逻辑 token 计数不是 SSD 实测字节数，也不能据此宣称官方吞吐、长尾延迟或最终策略优于基线。
 

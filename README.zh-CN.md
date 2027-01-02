@@ -4,15 +4,21 @@
 
 **LLM agent 调用完工具回来时，只靠改进 KV cache 策略，能省下多少等待时间？**
 
-`session-kv-sim` 在一个由 GPU 显存和远端 KV 存储组成的简化系统里，回放 393 个公开的 Claude Code 会话。你可以更换调度、淘汰和预取策略，比较首 token 延迟（TTFT）的变化。只需要 Python，在 CPU 上几秒就能跑完。
+本仓库研究 SGLang 中的会话感知 KV Cache 编排。结合 393 个公开 Claude Code 会话的 CPU trace 回放，以及 SGLang Direct Linker / Mooncake 原生路径上的受控 GPU 实验，分析提前恢复何时有收益、何时会拖慢其他请求。
 
-**模拟的主要结果：** L1 有余量时，在下一个请求到达前 2 秒预取，平均 TTFT 缩短 9% 到 16%。L1 较小时，缩短幅度小于 2%；如果调度只看 L1 中的 KV 来排序，p95 最多增加 23%。
+![GPU 实测：E1 默认模式对照、P4 竞争请求时序及 TTFT 配对差值](docs/img/gpu-evidence.zh-CN.svg)
 
-**GPU 初步实测（2027-01-01）**
+## GPU 实测证据
 
-在 RTX 3080、Qwen3-0.6B、SGLang Direct Linker 和 Mooncake 上验证了真实请求到达前的 KV 恢复。与 Linker `prefetch + wait_complete` 模式下的到达后恢复相比，三组配对实验中，总逻辑恢复量同为 2048 tokens，请求到达后的恢复量由 2048 降至 0，TTFT 配对降幅中位数为 111.1ms。随后进行 54 次 GPU 运行（18 组匹配对照），发现固定选择门槛既能避免部分无效恢复，也会错过有用的恢复机会。在竞争请求场景中，Always 的续轮 TTFT 比 JIT 高 118–218ms，该结果涉及实验中的取消规则与读取重叠。此为 DRAM 后端的受控功能验证，并非官方 SSD/Weka 性能评测。[实测证据与代码](gpu-validation/README.zh-CN.md)。
+- **P3：** 三组配对实验在请求到达前恢复已观测的前缀。到达后的逻辑恢复量由 2048 降至 0，总恢复量不变；与同一 prefetch 模式下的到达后恢复相比，TTFT 配对降幅中位数为 111.1ms。
+- **E1：** 新增 9 次运行（3 组匹配对照），layer_wise JIT、prefetch JIT 和提前恢复的 TTFT 中位数分别为 329.8、195.7、75.7ms。配对降幅中位数为同一 prefetch 模式下 122.6ms、相对默认 layer_wise 模式 248.9ms（模式变化与提示的共同效果）。[E1 结果与校验](gpu-validation/e1/README.zh-CN.md)。
+- **P4：** 六种场景共 54 次运行。在竞争请求场景中，Always 的续轮 A 的 TTFT 比 JIT 高 118–218ms，涉及读取重叠和实验中的取消规则。固定门槛也可能错过有用的提示。
 
-**默认模式补充对照（2027-01-02）：** 新增 9 次运行，layer_wise JIT、prefetch JIT、提前恢复的 TTFT 中位数分别为 329.8、195.7、75.7ms。配对降幅中位数为同一 prefetch 模式下 122.6ms、相对默认 layer_wise 模式 248.9ms（模式变化与提示的共同效果）。[结果与校验](gpu-validation/e1/README.zh-CN.md)。
+这些结果来自 RTX 3080、Qwen3-0.6B 和外部 DRAM 的受控实验，不是官方物理 SSD/Weka 性能评测。[GPU 实验方法、结果与代码](gpu-validation/README.zh-CN.md)。
+
+## CPU trace 回放
+
+**模拟结果：** 假设可提前 2 秒收到返回提示，L1 充足时平均 TTFT 缩短 9%–16%，L1 较小时降幅不足 2%。如果只按 L1 中的 KV 排序，提前恢复的会话会排到前面，p95 最多增加 23%。
 
 ![会话 A 的一次往返：回答结束后，A 运行工具期间它的 KV 被挤出 L1；A 返回后先等待空间，再从 L3 读取缺失的 KV，最后输出首个 token](docs/img/overview.zh-CN.svg)
 
@@ -54,9 +60,9 @@ lpm+oracle      4.0 s    19.1 s
 
 `--l1` 是 L1 容量（百万 token），`--link` 是 L3 速度（GB/s）。换成 `--l1 1.5`，结果会很不一样。
 
-## 主要发现
+## CPU 模拟实验结果
 
-所有时间都是模拟值，用来比较不同策略。基准是只计 L1 的 LPM + LRU：在全部 16 种设置（4 种 L1 容量、2 种 L3 速度、2 种读取方式）下，它的平均 TTFT 都低于 FCFS + LRU。
+本节所有时间都是模拟值，用来比较不同策略。基准是只计 L1 的 LPM + LRU：在全部 16 种设置（4 种 L1 容量、2 种 L3 速度、2 种读取方式）下，它的平均 TTFT 都低于 FCFS + LRU。
 
 ### 1. L1 较小时，首先是容量问题
 

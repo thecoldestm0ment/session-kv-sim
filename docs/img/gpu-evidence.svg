@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="650" viewBox="0 0 1280 650" role="img">
+<title>Pre-arrival KV restoration: benefit and interference</title>
+<desc>SGLang Direct Linker · RTX 3080 · Qwen3-0.6B · external DRAM · matched microbenchmarks</desc>
+<rect x="0" y="0" width="1280" height="650" rx="0" fill="#fff"/>
+<text x="40" y="48" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="32" font-weight="700" fill="#132c42" text-anchor="start">Pre-arrival KV restoration: benefit and interference</text>
+<text x="40" y="79" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="17" font-weight="400" fill="#5d6b77" text-anchor="start">SGLang Direct Linker · RTX 3080 · Qwen3-0.6B · external DRAM · matched microbenchmarks</text>
+<line x1="40" y1="102" x2="1240" y2="102" stroke="#b8c6d1" stroke-width="1.5"/>
+<text x="40" y="145" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="22" font-weight="700" fill="#21364a" text-anchor="start">A   Default mode vs. pre-arrival restoration</text>
+<text x="40" y="174" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="16" font-weight="400" fill="#5d6b77" text-anchor="start">Median TTFT (ms); 3 matched seeds per arm</text>
+<text x="700" y="145" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="22" font-weight="700" fill="#21364a" text-anchor="start">B   Speculative reads can delay returning requests</text>
+<text x="700" y="174" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="16" font-weight="400" fill="#5d6b77" text-anchor="start">P4 competing-demand fixture · target event times</text>
+<line x1="674" y1="126" x2="674" y2="562" stroke="#dce3e8" stroke-width="1"/>
+<line x1="224.0" y1="195" x2="224.0" y2="365" stroke="#e5ebf0" stroke-width="1"/>
+<text x="224.0" y="386" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="13" font-weight="400" fill="#637585" text-anchor="middle">0</text>
+<line x1="290.66666666666663" y1="195" x2="290.66666666666663" y2="365" stroke="#e5ebf0" stroke-width="1"/>
+<text x="290.66666666666663" y="386" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="13" font-weight="400" fill="#637585" text-anchor="middle">100</text>
+<line x1="357.3333333333333" y1="195" x2="357.3333333333333" y2="365" stroke="#e5ebf0" stroke-width="1"/>
+<text x="357.3333333333333" y="386" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="13" font-weight="400" fill="#637585" text-anchor="middle">200</text>
+<line x1="424.0" y1="195" x2="424.0" y2="365" stroke="#e5ebf0" stroke-width="1"/>
+<text x="424.0" y="386" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="13" font-weight="400" fill="#637585" text-anchor="middle">300</text>
+<line x1="490.66666666666663" y1="195" x2="490.66666666666663" y2="365" stroke="#e5ebf0" stroke-width="1"/>
+<text x="490.66666666666663" y="386" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="13" font-weight="400" fill="#637585" text-anchor="middle">400</text>
+<line x1="557.3333333333333" y1="195" x2="557.3333333333333" y2="365" stroke="#e5ebf0" stroke-width="1"/>
+<text x="557.3333333333333" y="386" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="13" font-weight="400" fill="#637585" text-anchor="middle">500</text>
+<text x="402" y="409" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="15" font-weight="400" fill="#536777" text-anchor="middle">TTFT (ms)</text>
+<text x="40" y="225" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="17" font-weight="600" fill="#21364a" text-anchor="start">Layer-wise JIT</text>
+<rect x="224" y="207" width="219.865998" height="26" rx="3" fill="#8c9eaf"/>
+<text x="645" y="226" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="19" font-weight="700" fill="#8c9eaf" text-anchor="end">329.8</text>
+<text x="40" y="285" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="17" font-weight="600" fill="#21364a" text-anchor="start">Prefetch JIT</text>
+<rect x="224" y="267" width="130.46208066666665" height="26" rx="3" fill="#4d79a4"/>
+<text x="645" y="286" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="19" font-weight="700" fill="#4d79a4" text-anchor="end">195.7</text>
+<text x="40" y="345" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="17" font-weight="600" fill="#21364a" text-anchor="start">Prefetch + hint</text>
+<rect x="224" y="327" width="50.498566" height="26" rx="3" fill="#16847f"/>
+<text x="645" y="346" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="19" font-weight="700" fill="#16847f" text-anchor="end">75.7</text>
+<line x1="40" y1="435" x2="646" y2="435" stroke="#dce3e8" stroke-width="1"/>
+<text x="40" y="463" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="16" font-weight="600" fill="#536777" text-anchor="start">Paired median TTFT change</text>
+<text x="40" y="493" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="24" font-weight="700" fill="#4d79a4" text-anchor="start">−248.9 ms</text>
+<text x="40" y="517" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="15" font-weight="400" fill="#21364a" text-anchor="start">Mode + hint</text>
+<text x="352" y="493" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="24" font-weight="700" fill="#16847f" text-anchor="start">−122.6 ms</text>
+<text x="352" y="517" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="15" font-weight="400" fill="#21364a" text-anchor="start">Hint alone (same mode)</text>
+<line x1="730" y1="236" x2="1164" y2="236" stroke="#8b9dad" stroke-width="2"/>
+<path d="M1161 231 L1170 236 L1161 241" fill="#8b9dad"/>
+<circle cx="730" cy="236" r="7" fill="#16847f"/>
+<text x="730" y="209" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="18" font-weight="700" fill="#16847f" text-anchor="middle">0 ms</text>
+<text x="730" y="270" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="16" font-weight="700" fill="#21364a" text-anchor="middle">Start hint</text>
+<text x="730" y="294" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="15" font-weight="400" fill="#5d6b77" text-anchor="middle">2,048 tokens</text>
+<circle cx="930" cy="236" r="7" fill="#c15b47"/>
+<text x="930" y="209" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="18" font-weight="700" fill="#c15b47" text-anchor="middle">+30 ms</text>
+<text x="930" y="270" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="16" font-weight="700" fill="#21364a" text-anchor="middle">B arrives</text>
+<text x="930" y="294" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="15" font-weight="400" fill="#5d6b77" text-anchor="middle">cancel requested</text>
+<circle cx="1164" cy="236" r="7" fill="#4d79a4"/>
+<text x="1164" y="209" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="18" font-weight="700" fill="#4d79a4" text-anchor="middle">+65 ms</text>
+<text x="1164" y="270" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="16" font-weight="700" fill="#21364a" text-anchor="middle">A returns</text>
+<text x="1164" y="294" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="15" font-weight="400" fill="#5d6b77" text-anchor="middle">re-read needed</text>
+<text x="700" y="332" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="16" font-weight="600" fill="#21364a" text-anchor="start">The canceled hint did not publish its KV.</text>
+<text x="700" y="355" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="15" font-weight="400" fill="#5d6b77" text-anchor="start">Running native reads cannot be assumed to stop immediately.</text>
+<line x1="700" y1="377" x2="1238" y2="377" stroke="#dce3e8" stroke-width="1"/>
+<text x="700" y="406" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="18" font-weight="700" fill="#21364a" text-anchor="start">Returning A: Always − JIT (ms)</text>
+<text x="1238" y="404" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="14" font-weight="400" fill="#5d6b77" text-anchor="end">3 paired seeds</text>
+<line x1="735" y1="463" x2="1205" y2="463" stroke="#9caebe" stroke-width="1.5"/>
+<line x1="735.0" y1="459" x2="735.0" y2="467" stroke="#9caebe" stroke-width="1"/>
+<text x="735.0" y="488" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="13" font-weight="400" fill="#637585" text-anchor="middle">0</text>
+<line x1="829.0" y1="459" x2="829.0" y2="467" stroke="#9caebe" stroke-width="1"/>
+<text x="829.0" y="488" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="13" font-weight="400" fill="#637585" text-anchor="middle">50</text>
+<line x1="923.0" y1="459" x2="923.0" y2="467" stroke="#9caebe" stroke-width="1"/>
+<text x="923.0" y="488" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="13" font-weight="400" fill="#637585" text-anchor="middle">100</text>
+<line x1="1017.0" y1="459" x2="1017.0" y2="467" stroke="#9caebe" stroke-width="1"/>
+<text x="1017.0" y="488" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="13" font-weight="400" fill="#637585" text-anchor="middle">150</text>
+<line x1="1111.0" y1="459" x2="1111.0" y2="467" stroke="#9caebe" stroke-width="1"/>
+<text x="1111.0" y="488" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="13" font-weight="400" fill="#637585" text-anchor="middle">200</text>
+<line x1="1205.0" y1="459" x2="1205.0" y2="467" stroke="#9caebe" stroke-width="1"/>
+<text x="1205.0" y="488" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="13" font-weight="400" fill="#637585" text-anchor="middle">250</text>
+<circle cx="956.78914224" cy="463" r="7" fill="#c15b47" stroke="#ffffff" stroke-width="2"/>
+<line x1="956.78914224" y1="456" x2="956.78914224" y2="448" stroke="#c15b47" stroke-width="1"/>
+<text x="956.78914224" y="443" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="15" font-weight="700" fill="#c15b47" text-anchor="middle">+118.0</text>
+<circle cx="998.00168444" cy="463" r="7" fill="#c15b47" stroke="#ffffff" stroke-width="2"/>
+<line x1="998.00168444" y1="470" x2="998.00168444" y2="501" stroke="#c15b47" stroke-width="1"/>
+<text x="998.00168444" y="515" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="15" font-weight="700" fill="#c15b47" text-anchor="middle">+139.9</text>
+<circle cx="1145.3754484400001" cy="463" r="7" fill="#c15b47" stroke="#ffffff" stroke-width="2"/>
+<line x1="1145.3754484400001" y1="456" x2="1145.3754484400001" y2="448" stroke="#c15b47" stroke-width="1"/>
+<text x="1145.3754484400001" y="443" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="15" font-weight="700" fill="#c15b47" text-anchor="middle">+218.3</text>
+<text x="700" y="550" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="15" font-weight="400" fill="#536777" text-anchor="start">No universal policy win is established.</text>
+<rect x="0" y="580" width="1280" height="70" rx="0" fill="#f3f6f8"/>
+<text x="40" y="613" font-family="Arial, Noto Sans CJK SC, Noto Sans CJK KR, sans-serif" font-size="16" font-weight="400" fill="#5d6b77" text-anchor="start">E1/P4 released CSVs · all token counts are logical, not physical SSD bytes. Not an official SSD/Weka benchmark.</text>
+</svg>

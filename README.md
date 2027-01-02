@@ -4,15 +4,21 @@ English | [한국어](README.ko.md) | [简体中文](README.zh-CN.md)
 
 **When an LLM agent comes back from a tool call, how much of its wait can a better KV-cache policy remove?**
 
-`session-kv-sim` replays 393 public Claude Code sessions through a small model of GPU memory and a remote KV store. Swap the scheduling, eviction, or prefetch policy and see what happens to the time to first token (TTFT). It needs only Python and runs on a CPU in seconds.
+This repository studies session-aware KV-cache orchestration in SGLang. It combines a CPU replay of 393 public Claude Code sessions with controlled GPU experiments in the native SGLang Direct Linker / Mooncake path, to determine when pre-arrival restoration helps and when it delays other requests.
 
-**Main simulation result:** with room in L1, prefetching on a 2-second notice cuts the mean TTFT by 9% to 16%. With a small L1 it saves less than 2%, and p95 grows by up to 23% if the scheduler ranks requests only by the KV they have in L1.
+![GPU evidence: E1 default-mode comparison, P4 competing-demand timeline and paired TTFT deltas](docs/img/gpu-evidence.svg)
 
-**GPU pilot (2027-01-01)**
+## GPU evidence
 
-A controlled SGLang Direct Linker / Mooncake run on RTX 3080 and Qwen3-0.6B validates restoring an already observed prefix **before the real inference request**. Against arrival-time restoration with Linker `prefetch + wait_complete` (not default `layer_wise`), three matched pairs reduced TTFT by a paired median of 111.1 ms with the same total logical 2,048 loaded tokens; after-arrival load was reduced from 2,048 to 0. Then 54 real GPU runs (18 matched triplets) revealed the limits of a fixed selective gate: preventing unused restores can also reject useful ones. In a competing-demand fixture, the Always arm delayed the returning request by 118–218 ms relative to JIT, with both read cancellation and demand overlap involved. This is a local DRAM-backed pilot, not the official SSD/Weka evaluation. [Evidence and code](gpu-validation/README.md).
+- **P3:** in three matched pairs, restoring the already observed prefix before arrival removed 2,048 logical tokens from the post-arrival path without changing the total load; paired median TTFT fell by 111.1 ms against arrival-time restoration in the same prefetch mode.
+- **E1:** nine fresh runs, three matched triplets. Median TTFT was 329.8 ms (layer-wise JIT), 195.7 ms (prefetch JIT), and 75.7 ms (prefetch + hint). Paired median reduction: 122.6 ms within prefetch mode and 248.9 ms versus layer-wise JIT (mode change + hint). [E1 results and verifier](gpu-validation/e1/README.md).
+- **P4:** 54 runs across six scenarios show why headroom alone is insufficient. In the competing-demand fixture, Always delayed returning A by 118–218 ms relative to JIT, combining read overlap and the experimental cancellation rule. A fixed gate can also reject useful hints.
 
-**Default-mode follow-up (2027-01-02):** in nine additional matched runs, median TTFT was 329.8 ms (layer-wise JIT), 195.7 ms (prefetch JIT) and 75.7 ms (prefetch + hint). The median paired reduction versus prefetch JIT was 122.6 ms; versus layer-wise JIT it was 248.9 ms, combining the mode change and the hint. [Results and verification](gpu-validation/e1/README.md).
+The experiments use RTX 3080, Qwen3-0.6B, and external DRAM; they are not official physical SSD/Weka evaluations. [GPU methods, results and code](gpu-validation/README.md).
+
+## CPU trace replay
+
+**Simulation result:** assuming a 2-second pre-arrival notice, mean TTFT falls 9–16% with room in L1, but less than 2% with small L1. If scheduling ranks only the resident L1 KV, early-restored requests move ahead and p95 increases by up to 23%.
 
 ![One round trip of session A: the answer ends, A's KV is evicted from L1 while its tool runs, A returns and waits for space, the missing KV is read from L3, and the first token comes out](docs/img/overview.svg)
 
@@ -54,9 +60,9 @@ lpm+oracle      4.0 s    19.1 s
 
 `--l1` is the size of L1 in million tokens and `--link` is the L3 speed in GB/s. Try `--l1 1.5` for a very different picture.
 
-## What I found
+## CPU simulation findings
 
-All times are simulated and meant for comparing policies with each other. The baseline is LPM + LRU, with LPM counting KV in L1. It had a lower mean TTFT than FCFS + LRU in all 16 settings (four L1 sizes, two L3 speeds, two ways to read L3).
+All results in this section are simulated and meant for comparing policies with each other. The baseline is LPM + LRU, with LPM counting KV in L1. It had a lower mean TTFT than FCFS + LRU in all 16 settings (four L1 sizes, two L3 speeds, two ways to read L3).
 
 ### 1. With a small L1, capacity comes first
 
