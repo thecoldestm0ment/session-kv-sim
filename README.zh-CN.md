@@ -6,7 +6,7 @@
 
 本仓库研究 SGLang 中的会话感知 KV Cache 编排。结合 393 个公开 Claude Code 会话的 CPU trace 回放，以及在 SGLang Mooncake Direct Linker 上的受控 GPU 实验（通过本地控制路径，在请求到达前启动原生恢复），分析会话返回时机与资源竞争对提前恢复收益的影响。
 
-![GPU 实测：E1 默认模式对照、P4 竞争请求时序及 TTFT 配对差值](docs/img/gpu-evidence.zh-CN.svg)
+![GPU 实测：E1 默认模式对照、P4 竞争请求时序及 TTFT 配对差值](gpu-validation/figures/gpu-evidence.zh-CN.svg)
 
 ## GPU 实测证据
 

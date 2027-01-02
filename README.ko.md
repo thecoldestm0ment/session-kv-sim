@@ -6,7 +6,7 @@
 
 SGLang의 세션 인식 KV cache 편성 문제를 연구하는 저장소입니다. 공개 Claude Code 세션 393개의 CPU 재생 실험과 실제 SGLang Direct Linker / Mooncake GPU 실험을 함께 수행해, 복귀 시점과 자원 경합에 따라 요청 전 KV 복구의 효율이 어떻게 달라지는지 분석합니다.
 
-![GPU 검증: E1 기본 모드 비교, P4 요청 경합 타임라인과 TTFT 대응 차이](docs/img/gpu-evidence.ko.svg)
+![GPU 검증: E1 기본 모드 비교, P4 요청 경합 타임라인과 TTFT 대응 차이](gpu-validation/figures/gpu-evidence.ko.svg)
 
 ## GPU 실측 근거
 

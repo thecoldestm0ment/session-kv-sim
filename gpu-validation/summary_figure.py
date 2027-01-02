@@ -76,7 +76,7 @@ def make(lang,t):
     rect(0,580,1280,70,"#f3f6f8")
     txt(40,613,t["foot"],16,400,"#5d6b77")
     s.append("</svg>");return "\n".join(s)+"\n"
-dest=root.parent/"docs/img";dest.mkdir(parents=True,exist_ok=True)
+dest=root/"figures";dest.mkdir(parents=True,exist_ok=True)
 for lang,t in D.items():
     name="gpu-evidence"+("" if lang=="en" else "."+lang)+".svg"
     (dest/name).write_text(make(lang,t),encoding="utf-8")

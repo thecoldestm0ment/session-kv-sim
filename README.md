@@ -6,7 +6,7 @@ English | [한국어](README.ko.md) | [简体中文](README.zh-CN.md)
 
 This repository studies session-aware KV-cache orchestration in SGLang. It combines a CPU replay of 393 public Claude Code sessions with controlled GPU experiments on SGLang's Mooncake Direct Linker, where a small local control path starts the native restore before the request arrives, to study the timing and resource trade-offs of pre-arrival restoration.
 
-![GPU evidence: E1 default-mode comparison, P4 competing-demand timeline and paired TTFT deltas](docs/img/gpu-evidence.svg)
+![GPU evidence: E1 default-mode comparison, P4 competing-demand timeline and paired TTFT deltas](gpu-validation/figures/gpu-evidence.svg)
 
 ## GPU evidence
 
