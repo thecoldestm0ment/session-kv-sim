@@ -1,33 +1,45 @@
-# 먼저 가져올까, 요청을 기다릴까?
-## ModelScope 3.1 | SGLang 세션 KV 사전 복구 정책의 반례 실험
+# P4: 먼저 가져올까, 요청을 기다릴까
 
-**결론: 선택 정책의 기능과 조건별 비용을 확인했다. 단일 정책의 일관된 우위는 이 실험만으로 주장하지 않는다.** 메모리 여유가 크고 힌트가 맞으면 사전 복구가 대기시간을 줄인다. 반대로 같은 여유에서 힌트가 틀리면 같은 정책이 불필요한 KV를 가져온다. 이미 관측할 수 있는 슬롯 수와 과거 복구비용만으로 미래의 재사용 여부는 알 수 없다. 아래 표는 추측이 아니라 실제 비교가 완료된 대응 조건만 나타낸다.
+RTX 3080 10 GiB · Qwen3-0.6B BF16 · Mooncake 외부 DRAM → GPU · 측정 54회, 대응 비교 18개
 
-범위: 실제 RTX 3080, Qwen3-0.6B BF16, Mooncake **외부 DRAM → GPU VRAM**. 메인 서버 측정 54회, 세 정책의 입력·출력·초기 free 슬롯 검증을 통과한 대응 비교 18개; 미매칭 0개. 파일럿 2회와 초기 상태 사전검사에서 중단한 시도 1회는 주 결과에서 제외. 실제 SSD 또는 공식 AgentX Weka 평가는 아니다.
+## 결과: 조건마다 유리한 정책이 달랐다
 
-### 1. 무엇이 달라졌나?
+[P3](../p3/REPORT.md)에서 요청 전에 KV를 GPU로 올릴 수 있음을 확인했다. P4는 **어떤 hint를 받아들일지**를 JIT, Always, Selective 세 정책으로 비교했다.
 
-이전 P3는 이상적인 유휴 구간에서 “요청 도착 전 GPU 캐시에 복원 가능한가”를 확인했다. 이번에는 **어느 힌트를 받아들일지**를 비교했다. 세 정책 모두 Linker, 모델, 공통 안전 장치, 실제 요청, 로컬 hint RPC 전달 비용이 같다.
+- **여유가 있고 hint가 맞으면 사전 복구가 TTFT를 줄였다.** 여유·적중 2K에서 JIT 189.3ms, Always 86.0ms, Selective 83.4ms였다.
+- **여유가 빠듯하면 Selective는 맞는 hint까지 보류했다.** 빠듯·적중 2K에서 Selective는 221.0ms로, Always보다 132.0ms 느렸다(대응 차 중앙값).
+- **hint가 틀리면 받아들인 만큼 KV를 헛되이 올렸다.** 여유·오보에서는 Always와 Selective 모두 2,048 tokens를 올렸고, 그 KV는 구간이 끝날 때까지 남아 있었다.
+- **다른 요청과 겹치면 Always가 가장 느렸다.** 경합 조건에서 복귀 A의 Always−JIT는 +139.9, +118.0, +218.3ms였다.
+- **과거 복구 비용 gate는 1K에서 반대로 작동했다.** 여유·적중 1K에서 Selective는 P1 비용표를 근거로 hint를 거절했고, Always보다 57.9ms 느렸다.
 
-| 정책 | 힌트를 받으면 | 공통 제약 |
-|---|---|---|
-| JIT | 힌트 이벤트만 처리. 실제 요청이 오면 기본 Linker가 복구. | 같은 GPU 캐시 풀과 저장소 |
-| Always | 공통 안전 조건을 통과하면 모든 힌트를 실제 native prefetch에 전달. | 읽기 중 실제 demand 도착 시 취소 요청 후 drain; 이미 publish된 KV는 일반 radix 항목 |
-| Selective | Always의 조건 + 두 가지 사전 고정 gate: P1의 해당 길이 DRAM JIT 복구-재계산 차가 유리하고, 복원 후 1,088 slots 이상 남아야 함. | 새 정책은 기존 안전 제약을 완화하지 않음 |
+같은 동작을 한 비교끼리도 TTFT 차이의 절댓값 중앙값이 40.1ms였으므로, 순위는 그보다 큰 차이에만 매긴다. 좋은 정책은 메모리 여유, hint의 정확도, 읽기 경합을 함께 본다. 본선 정책은 이 세 가지를 입력으로 삼는다.
 
-1,088은 P2의 1,025-token cold 요청을 64-token page로 올림한 **예시 여유량**이다. 비공개 선행 측정 P1 수치(1K −46.8ms, 2K +99.5ms)는 재계산 대비 요청 후 복구 비용의 과거 중앙값으로, “지금 미리 올리면 얼마나 이득인가”의 정답이 아니다. 미래 도착 시각이나 미래 input suffix, case 이름은 정책에 노출하지 않았다. 이 heuristic은 새로운 일반해가 아니라 검증할 가설이다.
+## 세 정책
 
-### 2. 같은 실험을 세 번 달리 실행하는 법
+| 정책 | hint를 받으면 |
+|---|---|
+| JIT | hint 이벤트만 기록한다. 실제 요청이 오면 기본 Linker가 복구한다. |
+| Always | 공통 안전 조건을 통과한 hint를 모두 native prefetch에 넘긴다. |
+| Selective | Always의 조건에 미리 고정한 gate 두 개를 더한다. 해당 길이에서 P1의 DRAM JIT 복구가 재계산보다 유리하고, 복구 뒤 빈 슬롯이 1,088 이상 남아야 한다. |
 
-각 셀은 별도 SGLang/Mooncake 프로세스로 시작한다. A를 생성하고 재사용을 확인한 뒤 disjoint bank로 GPU에서 밀어낸다. 측정 전 실제 JIT와 해당 입력 shape를 warm-up하고 다시 밀어낸다. 여유 조건에서는 **측정 이전에** native radix eviction으로 최소 4,096 free를 만든다. 부족 조건에서는 자연적인 압력 상태를 유지한다. 세 정책을 같은 seed·초기 상태로 짝짓는다. 정책별 실행 순서는 셀·seed마다 회전한다. 한 trial은 서로 독립된 통계 표본 수십 개가 아니라 하나의 대응 실행이다.
+세 정책은 같은 Linker, 모델, 안전 장치, 실제 요청, 로컬 hint RPC 비용을 쓴다. 읽는 중에 실제 요청이 오면 취소를 요청하고 drain하며, publish된 KV는 일반 radix 항목이 된다.
 
-길게 기다리는 셀은 t0+500ms에 A 또는 완전히 다른 C를 전송한다. 경합 셀은 기존 bank에서 만들어 둔 별도 B(1,024-token external prefix)를 +30ms, A를 +65ms에 보낸다. B·A 전송은 readiness와 독립된 스레드의 사전 설정 시각이다. 실제 client 송신 오차는 로그에 남겼다. 각 요청은 greedy output 1 token까지 끝낸다. 셀별 prompt와 output이 같지 않으면 대응 비교에서 뺀다.
+1,088은 P2의 1,025-token cold 요청을 64-token page로 올림한 예시 여유량이다. P1 수치(1K −46.8ms, 2K +99.5ms)는 비공개 선행 측정에서 얻은 요청 후 복구와 재계산의 과거 중앙값 차이로, 이번 실험에서 검증할 가정이다. 정책의 입력은 이전 prefix 길이, 측정한 빈 슬롯, 고정한 과거 표뿐이다. 계획 전체는 측정 전에 [PREREG.md](PREREG.md)로 고정했다.
 
-### 3. 결과: 실제 사용자가 기다린 시간
+## 실험 설계
 
-TTFT = 클라이언트가 실제 POST를 보내기 시작해 첫 output token SSE를 읽은 시간. 표는 seed별 정책 중앙값(ms)이며 Δ는 **같은 seed에서 뺀 차의 중앙값**이다. 양수 Δ는 Selective가 더 빠름. 두 계산이 서로 정확히 일치할 필요는 없다. 작은 차에 순위를 매기지 않는다.
+- 각 셀은 새 SGLang/Mooncake 프로세스로 시작한다. A를 생성해 재사용을 확인하고, 겹치지 않는 bank로 GPU에서 밀어낸다. 측정 전에 실제 JIT와 같은 입력 shape로 warm-up하고 다시 밀어낸다.
+- 여유 조건은 측정 전에 native radix eviction으로 빈 슬롯을 4,096 이상 만든다. 빠듯 조건은 pressure 뒤의 자연 상태를 그대로 쓴다.
+- 세 정책은 같은 seed와 초기 상태로 짝짓고, 실행 순서는 셀과 seed마다 돌린다. 한 trial은 하나의 대응 실행이다.
+- 대기가 긴 셀은 t0+500ms에 A(적중) 또는 다른 prefix의 C(오보)를 보낸다. 경합 셀은 bank에서 만들어 둔 B(1,024-token 외부 prefix)를 +30ms에, A를 +65ms에 보낸다. 전송 시각은 준비 여부와 관계없이 별도 thread에 미리 정해 둔다.
+- 각 요청은 greedy로 출력 1 token을 낸다. 세 정책의 prompt와 출력이 같은 셀만 대응 비교에 넣었다.
+- 측정 54회에서 만든 18개 대응 비교가 모두 입력·출력·초기 빈 슬롯 검사를 통과했다. 파일럿 2회와 초기 상태 사전검사에서 멈춘 시도 1회는 주 결과와 따로 기록했다([PREREG.md](PREREG.md)의 fixture 기록).
 
-| 환경 / 수요 | 짝 수 | JIT | Always | Selective | Δ JIT−Sel | Δ Always−Sel |
+## TTFT 결과
+
+TTFT는 클라이언트가 POST를 보내기 시작해 첫 출력 token의 SSE를 읽을 때까지의 시간이다. 표의 값은 seed별 정책 중앙값(ms)이고, Δ는 같은 seed 안에서 뺀 차의 중앙값이다. Δ가 양수면 Selective가 더 빠르다. 두 중앙값은 계산 방식이 달라, 표의 값끼리 뺀 차가 Δ와 조금 다를 수 있다.
+
+| 조건 / 요청 | 짝 수 | JIT | Always | Selective | Δ JIT−Sel | Δ Always−Sel |
 |---|---:|---:|---:|---:|---:|---:|
 | 여유·적중 2K / A | 3 | 189.3 | 86.0 | 83.4 | 105.8 | -5.5 |
 | 빠듯·적중 2K / A | 3 | 189.9 | 89.0 | 221.0 | -37.8 | -132.0 |
@@ -37,11 +49,17 @@ TTFT = 클라이언트가 실제 POST를 보내기 시작해 첫 output token SS
 | 빠듯·B와 A 경합 / A | 3 | 149.7 | 289.6 | 209.3 | -50.7 | 89.2 |
 | 여유·적중 1K / A | 3 | 114.9 | 77.1 | 122.5 | -9.2 | -57.9 |
 
-### 4. 같은 TTFT라도 옮긴 양이 다르다
+## 복구량: 같은 TTFT라도 옮긴 양이 다르다
 
-각 칸은 JIT / Always / Selective 순서의 중앙값(tokens). **총 복구**는 native Linker의 “성공적으로 publish된” 논리 카운터 차이다. **실제 demand 복구**는 real 요청 metadata의 storage hit token 합으로 요청이 의존한 외부 KV 양의 대리지표다. 물리 읽기/대기시간 분해는 아니다. **사용 안 한 힌트**는 publish에 성공했지만 이 실험의 마지막 응답까지 해당 prefix가 사용되지 않은 양이다. 세션이 훗날 돌아올 가능성은 배제하지 않는다. 취소된 전송은 counter에 안 잡히므로 실제 DMA 바이트가 0이었다는 뜻이 아니다.
+각 칸은 JIT / Always / Selective 순서의 중앙값(tokens)이다.
 
-| 조건 | 총 publish | 실제 demand의 storage hit | 구간 중 미사용힌트 |
+- **총 publish:** native Linker가 publish에 성공한 논리 counter의 차이.
+- **demand의 storage hit:** 실제 요청 metadata의 storage hit 합. 요청이 의존한 외부 KV 양을 나타낸다.
+- **구간 중 미사용 hint:** publish됐지만 이 실험의 마지막 응답까지 쓰이지 않은 양. 세션이 나중에 돌아오면 쓰일 수 있다.
+
+취소된 전송은 publish counter 밖에 있으므로, 이 표는 publish 기준의 양을 보여 준다.
+
+| 조건 | 총 publish | demand의 storage hit | 구간 중 미사용 hint |
 |---|---:|---:|---:|
 | 여유·적중 2K | 2048 / 2048 / 2048 | 2048 / 0 / 0 | 0 / 0 / 0 |
 | 빠듯·적중 2K | 2048 / 2048 / 2048 | 2048 / 0 / 2048 | 0 / 0 / 0 |
@@ -50,33 +68,32 @@ TTFT = 클라이언트가 실제 POST를 보내기 시작해 첫 output token SS
 | 빠듯·B와 A 경합 | 3072 / 3072 / 3072 | 3072 / 3072 / 3072 | 0 / 0 / 0 |
 | 여유·적중 1K | 1024 / 1024 / 1024 | 1024 / 0 / 1024 | 0 / 0 / 0 |
 
-모델의 KV 형식 28 layers × 8 KV heads × 128 × K/V 2 × BF16 2B = **114,688 B/token**. 따라서 논리 2,048 tokens는 224 MiB, 1,024는 112 MiB다. 이 값은 토큰 카운터의 모델 형식 환산이며, PCIe·TCP·SSD 실측 바이트가 아니다.
+모델의 KV 형식은 28 layers × 8 KV heads × 128 × K/V 2 × BF16 2B = **114,688 B/token**이다. 논리 2,048 tokens는 224 MiB, 1,024 tokens는 112 MiB에 해당한다(token counter를 모델 형식으로 환산한 값).
 
-### 5. 반례와 판정
+## 조건별 해석
 
-- **tight + 오보:** Always는 2048토큰을 복원하고 실제 C가 사용하지 않았다. Selective는 0. 잘못된 힌트를 알아맞힌 게 아니라, 같은 free 상태의 모든 힌트를 일괄 보류해서 얻은 절약이다.
-- **같은 tight + 정답:** A에 대한 Always 대비 Selective TTFT 차이(Always−Selective)는 -132.0ms. 공간이 빠듯하다는 이유로 정답까지 보류할 수 있다.
-- **wide + 오보:** Selective의 미사용량 2048토큰. headroom만 넓다고 힌트가 맞는 건 아니다.
-- **1K cost gate 반례:** 사후 복구가 재계산보다 비싸다는 P1 결과로 사전 복구를 거절했는데, 실제 정답 반환에서 Always−Selective는 -57.9ms. 사전/사후 복구의 비용 비교는 다른 문제다.
-- **경합:** 첫 토큰 이전에 두 real request가 시간상 겹친 실행은 9/9. Always의 native loading 도중 취소는 3회. B·A 각각의 TTFT와 실제 cache source를 보아야 하며, A의 Always−JIT 대응 TTFT는 세 시드에서 +139.9, +118.0, +218.3ms였다. Always는 힌트 2,048 tokens를 발행했지만 publish는 0이었고, A는 요청 도착 후 복구했다. 실험 overlay의 demand 우선 취소 규칙과 이미 시작한 native read를 즉시 중단할 수 없는 제약이 함께 작용한 관측이다. 외부 전송 버스의 물리 경합이나 취소된 bytes를 독립적으로 식별한 것은 아니다.
+- **빠듯 + 오보:** Always는 2,048 tokens를 올렸고, C는 다른 prefix라 그 KV는 남았다. Selective의 0은 같은 빈 슬롯 상태의 hint를 모두 보류한 결과다.
+- **같은 빠듯 + 적중:** Always−Selective가 −132.0ms다. 빈 슬롯 gate가 맞는 hint도 보류했다.
+- **여유 + 오보:** Selective도 2,048 tokens를 올려 두었다. 빈 슬롯이 넉넉해도 hint의 정확도는 따로 판단해야 한다.
+- **1K 비용 gate:** P1에서 요청 후 복구가 재계산보다 비쌌던 1K hint를 거절했고, 실제 적중에서 Always−Selective는 −57.9ms였다. 사전 복구의 가치는 요청 후 복구 비용과 다른 기준으로 재야 한다.
+- **경합:** 9회 모두 두 실제 요청이 첫 token 전에 시간상 겹쳤고, Always의 native 읽기 도중 취소가 3회 있었다. Always는 hint 2,048 tokens를 발행했지만 publish는 0이었고, A는 도착한 뒤 다시 읽었다. 실험 overlay의 실제 요청 우선 취소 규칙과, 시작한 native 읽기가 끝까지 진행되는 구조가 함께 작용했다. 이 실험은 두 요청의 시간상 겹침과 외부 캐시 사용을 확인했고, 저장장치 대역폭 경쟁과 취소된 읽기의 물리 바이트는 본선에서 별도 계측으로 나눈다.
 
-### 같은 동작이 나온 비교를 대조군으로 다시 보기
+## 잡음 확인
 
-같은 요청에서 두 정책이 실제로 동일한 일을 한 경우(둘 다 보류 또는 둘 다 publish, 발행·복구·demand 양도 같음)에도 요청별 대응 TTFT 차이의 절댓값 중앙값은 40.1ms, 범위 0.8–74.7ms였다(21개 요청 단위 대비; 서로 독립 표본으로 해석하지 않음). 이는 단일 GPU 실험의 실행 간 편차와 제어 오버헤드로도 TTFT가 흔들린다는 관측이다. 작은 순위 차이를 그대로 고유 정책 효과로 읽지 않는다. action-equivalent.csv 참조.
+- **같은 동작끼리의 차이:** 두 정책이 같은 일을 한 요청(둘 다 보류하거나 둘 다 publish하고, 발행·복구·demand 양이 같음)에서도 대응 TTFT 차의 절댓값 중앙값은 40.1ms, 범위 0.8–74.7ms였다(요청 21개, 같은 셀의 요청이 함께 들어 있음). 단일 GPU의 실행 간 편차와 제어 오버헤드의 크기를 보여 주는 값이다. `action-equivalent.csv`
+- **도착 시각 오차:** 실행별 최대 송신 오차의 중앙값은 0.7ms, 최댓값은 56.7ms였다. 설정 시각보다 25ms 이상 늦은 요청이 한 정책에라도 있었던 셀은 4개(seed 0 wide_hit, seed 1 wide_smallhit, seed 2 wide_hit, seed 2 wide_wrong)이고, 이 셀들도 주 분석에 포함했다. `schedule-diagnostic.csv`
+- **초기 빈 슬롯:** 2,560–5,376. 요청별·seed별 값은 공개 CSV에 있다.
 
-사후 타이밍 점검(주 분석에서 제외하지 않음): 설정 시각에서 25ms 이상 지연된 요청이 한 팔이라도 있던 대응 셀 4개: seed 0 wide_hit, seed 1 wide_smallhit, seed 2 wide_hit, seed 2 wide_wrong. 고정한 것은 도착 목표 시각이지 모든 OS 스케줄 지연까지 같았다는 뜻이 아니다.
+## 범위와 다음 단계
 
-경합에서 실험은 “서로 다른 두 real demand가 겹쳤다”와 두 요청이 외부 캐시를 사용했다는 것까지만 확인한다. Trace상의 대기시간만으로 실제 저장장치 대역폭 경쟁이나 개별 취소 read 물리 바이트를 분리할 수 없다.
+GPU 1개, 소형 모델 1개, 짧은 생성, 통제한 도구 간격, seed 3개로 측정했다. 평균·꼬리 성능, 물리 SSD bytes, 최적 gate, 실제 workload에서의 발생 빈도는 본선에서 공식 AgentX Weka와 SSD 환경으로 잰다. 실제 요청을 우선하는 방식과 읽기 예약·취소의 설계가 다음 과제다.
 
-### 6. 해석의 범위
+## 재현과 파일
 
-한 GPU, 한 소형 모델, 짧은 생성, 통제된 tool gap과 소수 seeds를 사용했다. 평균/꼬리 성능, 물리 SSD bytes, 최적 gate, 실제 워크로드에서의 발생 빈도는 이 실험으로 확정하지 않는다. 요구 요청을 우선하는 방식, 읽기 예약 및 취소의 세부 설계를 추가로 검증할 필요가 있다.
-
-### 7. 재현과 검사
-
-PREREG.md는 측정 전에 고정한 실험 계획이다. run_matrix.py와 run.sh는 실행 순서, p4.py는 요청 및 측정, overlay/는 실험 gate와 제어 경로를 담는다. analyze.py는 원시 로그로 CSV를 생성하는 코드이며 원시 로그는 공개하지 않았다. 공개 CSV의 통계 재계산은 상위 폴더의 verify_csv.py로 실행할 수 있다.
-
-- 실제 client 전송 오차: 전체 측정 실행별 max 오차 중앙값 0.7ms, 최대 56.7ms. 절대시각을 강제해도 실제 도착까지 완전히 같다고 가정하지 않는다.
-- GPU free 슬롯: [2560, 5376]. 요청별·seed별 결과는 공개 CSV 참고.
-
-세부 실험 준비 기록: FIXTURE_NOTE.md, FIXTURE_OUTCOME.md.
+- `PREREG.md`: 측정 전에 고정한 계획과, 경합 셀의 fixture 변경 기록
+- `run_matrix.py`, `resume.py`, `run.sh`, `run_fixture2.sh`: 실행 행렬과 runner. 경합 셀은 `run_fixture2.sh`를 쓴다.
+- `p4.py`, `p4_fixture2.py`: 요청 생성과 측정
+- `overlay/`: 실험 gate와 제어 경로
+- `analyze.py`: 원시 로그로 CSV를 만드는 코드. 원시 로그 검사 결과는 `ANALYSIS_VERIFICATION.txt`에 있다(54회 모두 통과).
+- `runs.csv`, `individual.csv`, `triples.csv`, `summary.csv`, `action-equivalent.csv`, `schedule-diagnostic.csv`: 기록한 결과. 상위 폴더의 `verify_csv.py`가 공개 CSV로 통계를 다시 계산한다.
+- `inherited-env.txt`: P3에서 이어받은 실행 환경

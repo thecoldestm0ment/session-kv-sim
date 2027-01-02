@@ -1,30 +1,52 @@
-# P3: 실제 요청 도착 전 GPU KV 복구 실험 방법
+# P3 방법: 요청 도착 전 GPU KV 복구
 
-## 고정 엔진의 실제 호출 경로
-- Scheduler._prefetch_kvcache (managers/scheduler.py 4868–4880): queued real Req → linker.prefetch(req). 공개 API에서 별도 진짜 선복구 제어 메시지를 찾지 못했다. prefetch 명칭이 미래 요청 예측을 뜻하는 것이 아니다.
-- UnifiedCacheLinkerWrapper.prefetch (mem_cache/unified_cache/unified_cache_linker.py 794–889): Req의 observed IDs, namespace, prefix probe, page hashes, CacheRequestHandle; lookup 및 anchor ref. _admit_prefetch 1122–1181은 eviction까지 수행할 수 있다. _start_prefetch_load 1182–1237은 slot 할당 후 backend Future를 제출한다. _finish_prefetch 1238–1311은 native future 종료 후 success이면 실제 radix KV를 insert하고 load-token counter를 올리며, discard면 ABORT하고 anchor ref를 해제한다. 완료되지 않은 private slots는 재사용할 수 없다 (prefetch_size, _cancel_prefetch, release_request).
-- mooncake_direct_linker.py 594–610, 753–789: load queue에는 Future와 실제 transfers가 들어가고, load_all_layers 결과를 Future로 보내는 동작. Future success 이후 radix publish/probe를 확인하는 이유다.
-- scheduler tick의 _process_hicache_events 및 cache check_hicache_events가 완료를 drain한다. Layer-wise request-owned load와 backend SSD→DRAM touch/prefetch 역시 VRAM resident-before-arrival와 별개이다. 해당 버전에서 GPU-ready pre-arrival public interface가 완성돼 있다고 주장하지 않는다. 고정 upstream commit과 함수/라인을 위에 명시했다. 별도의 원문 추출 및 코드 감사 로그는 공개하지 않는다.
+고정 엔진은 SGLang `74f837ad3689fcee089470b3113fae33b60730c5`와 Mooncake transfer engine 0.3.14다. 실행 환경 전체는 `environment.txt`에 있다.
 
-## 실험 구현 경계
-원본 engine checkout은 수정하지 않는다. P3 폴더의 sitecustomize import overlay로 Scheduler class의 세 entry point만 가로챈다. localhost-only, management auth는 매 실행 생성된 일회성 임의 key로 정상 인증하고 외부에는 제공하지 않는다. 기존 set_internal_state 숫자-only RPC는 본 실험에서 private command file로 전달하는 trigger다. 이는 프로덕션 서비스 API가 아니다.
+## 고정 SGLang의 복구 경로
 
-실제 첫 turn의 완료 후 기록한 입력 IDs만 hint descriptor에 담는다. **제어 전용 내부 Req descriptor는 hash, prefix probe, CacheRequestHandle 계약 재사용을 위해 필요할 뿐** 사용자의 /generate 호출, scheduler waiting list 입장, model forward 또는 응답 생성을 하지 않는다. 미래 continuation token, 다음 도착 시각은 hint 메시지에 넣지 않았다. Native scheduler는 TP1에서만 사용했다. real demand는 이후 실제 별도 /generate로 같은 continuation을 보낸다.
+이 버전에서 Linker 복구는 큐에 들어온 실제 `Req`에서 시작한다. 여기서 prefetch는 큐에 있는 요청의 KV를 forward 전에 읽는다는 뜻이다.
 
-한 번에 최대 hint 1개, 최대 2048 tokens; 페이지 64에 대해 free 슬롯이 2112 이상이고 real requests, native lookup/load, pending offload가 없을 때만 입장. 힌트된 prefix가 이미 resident면 skip. Native completion과 radix PROBE를 모두 확인한 뒤 ready. ready prefix는 보통 radix evictable resident이며 별도 GPU PIN이나 장시간 session ownership을 보장하지 않는다. 본실험에서 eviction이 적은 gap을 선택했을 뿐이다.
+- `Scheduler._prefetch_kvcache` (`managers/scheduler.py` 4868–4880): 큐에 들어온 `Req`로 `linker.prefetch(req)`를 부른다.
+- `UnifiedCacheLinkerWrapper.prefetch` (`mem_cache/unified_cache/unified_cache_linker.py` 794–889): 요청의 관측된 ID, namespace, prefix probe, page hash로 `CacheRequestHandle`을 만들고 lookup과 anchor ref를 잡는다.
+  - `_admit_prefetch` (1122–1181): 필요하면 eviction까지 해서 공간을 확보한다.
+  - `_start_prefetch_load` (1182–1237): slot을 할당하고 backend Future를 제출한다.
+  - `_finish_prefetch` (1238–1311): Future가 성공하면 KV를 radix에 넣고 load-token counter를 올린다. 버릴 때는 ABORT하고 anchor ref를 푼다. 진행 중인 private slot은 Future가 끝날 때까지 묶여 있다(`prefetch_size`, `_cancel_prefetch`, `release_request`).
+- `mooncake_direct_linker.py` (594–610, 753–789): load queue에 Future와 transfer를 넣고, `load_all_layers` 결과를 Future로 돌려준다. 그래서 Future 성공 뒤 radix publish와 probe로 준비를 확인한다.
+- scheduler tick의 `_process_hicache_events`와 cache의 `check_hicache_events`가 완료 이벤트를 처리한다.
 
-cancel/expiry/on-demand: loading 시 discard flag, native cancel 요청, native Future 종료 전에는 ticket/slot ownership을 해제하지 않는다. running transfer는 물리적으로 중단할 수 있다는 보장은 없다. 실제 demand는 synthetic 대기열에 들어가지 않고 scheduler 경로를 바로 진행한다. ready 시 TTL 만료 또는 다른 prefix 도착은 **정책 metadata만 release**; 공유 radix를 강제 제거하지 않는다. 따라서 이 TTL은 물리 KV eviction timeout이 아니다. 정상 native prefix key match로 잘못된 KV 사용을 막는다.
+layer-wise request-owned load와 backend의 SSD→DRAM touch/prefetch는 도착 전 GPU 준비와 다른 경로다. 이 버전의 공개 interface는 큐에 들어온 요청을 복구하므로, P3는 아래 overlay로 도착 전 복구를 연다.
 
-## 두 단계의 실제 GPU 실험
-1. readiness-gated 기능 검증(attempt2): 원래 A를 실제 생성하고 pressure를 가해 external로 밀어낸 후 Linker-on native JIT baseline과 힌트를 비교. hint의 native publication 및 probe를 확인하고 나서 돌아오는 요청을 보냈다. 이 단계는 오직 실제 pre-arrival residency와 중복 load 부재를 증명한다. attempt1의 403은 원래 admin endpoint 보호 기능이 정상 작동한 것이다. attempt2 첫 script는 metadata의 생략된 storage=0 필드 때문에 verdict false로 출력했으나, raw Prometheus delta, GPU device hit 및 동일 output으로 독립 재검산한다.
-2. fixed 500ms 비교: seed마다 새 서버+master에서 같은 초기 A, GPU hot, 3개의 pressure bank, 워밍 demand restoration, 같은 pressure를 재생한다. baseline/hint 모두 Linker-on DRAM, `load_mode=prefetch`, `prefetch_policy=wait_complete`. 기본 `layer_wise` 모드와 직접 비교하지 않았다. t0에 no-op poll 또는 hint. t0+400ms poll/metrics를 둘 다 수행. real continuation은 **ready 여부와 무관하게 t0+500ms**에 송신. A의 알려진 prior 2049-token input에서 정확히 2048 page-aligned KV; future request는 prior와 관측된 output 및 새로운 테스트 token으로 구성. 사전에 알고 있는 cache key만 hint하고 실제 도착은 독립적 실험 조건이다. baseline과 hint의 pre-arrival counter, 실제 arrival 뒤 counter, device hit, 동일 prompt/출력, pre-arrival timestamp, 실제 client offset, 동일 pre-hint allocator free 비교.
-3. 작은 failure-mode 검증: duplicate, cancel/drain, short TTL, mismatch, demand overlap. 정책 unit tests와 실제 GPU control test를 명확히 구분한다.
+## overlay가 하는 일
 
-## 한계
-RTX 3080 GDDR6X / Qwen3-0.6B / 8192 GPU L1 / localhost Mooncake DRAM / single host TP1. SSD가 없다는 뜻은 아니지만 이 실험은 DFS와 물리 SSD 전송, 네트워크, official Weka throughput, 미래 사용자 도착/재사용 예측의 정확성 및 정책 경쟁 우위를 검증하지 않았다. Native GPU-ready load 2048 logical tokens은 물리 전송 bytes가 아니다. GPU 리소스를 idle 상태에서 선점하거나 실제 demand와 경쟁하는 경우에 이득을 보장하지 않는다. 같은 prefix에서 hint가 일찍 도착하는 이상적 기능 feasibility/microbenchmark다.
+SGLang 원본 checkout은 그대로 두고, P3 폴더의 `sitecustomize` import overlay가 `Scheduler`의 세 진입점을 가로챈다.
 
-## 최신 upstream과 겹치는 부분 (2027-01-01 확인)
-- [SGLang #54180](https://github.com/sgl-project/sglang/pull/54180): 현재 PR 개요는 도구 호출 중 외부 backend의 KV를 SSD→DRAM으로 올리는 기능이다. 초기 GPU PIN/scheduler 변경은 현재 설명상 빠졌고, GPU allocation/scheduling은 원래 경로를 유지한다. RFC의 과거/최신 댓글과 PR의 실제 수정 범위를 혼동하지 않는다.
-- [SGLang #45189](https://github.com/sgl-project/sglang/issues/45189): session-aware orchestrator의 RFC와 제안된 테스트 결과/PR 링크. RFC만으로 현재 고정 commit의 기능이라고 판단하지 않는다.
-- [SGLang #56242](https://github.com/sgl-project/sglang/pull/56242): owned load는 이미 도착해 대기 중인 request의 device slots를 예약하고 forward 전 restore를 시도하는 더 강한 실제 설계 후보다. 사용자 요청 전 hint와 다르지만 향후 공정한 baseline으로 비교해야 한다. 이 PR이 고정 commit에 포함된 것으로 보지 않는다.
-- [Dynamo #17755](https://github.com/ai-dynamo/dynamo/issues/17755): 미래 inference를 위해 worker radix를 미리 데우는 RFC가 있으므로 GPU warmup이라는 아이디어 자체의 독창성은 주장하지 않는다. 이 실험은 실제 SGLang pinned code에서 받는 hint, 슬롯 안전 및 응답 read 제거의 가능성을 국소 확인한 것이다.
+- 제어 메시지는 localhost에서만 받는다. 관리 endpoint는 실행마다 만든 일회성 key로 인증한다. 기존 `set_internal_state`의 숫자 RPC가 private command file을 읽으라는 trigger 역할을 하는, 실험용 제어 경로다.
+- hint는 첫 turn이 끝난 뒤 기록한 입력 ID만 담는다.
+- overlay는 hash, prefix probe, `CacheRequestHandle` 계약을 그대로 쓰기 위해 제어 전용 내부 `Req`를 만든다. 이 `Req`는 native 복구 경로에만 전달된다. 실제 요청은 그 뒤 별도의 `/generate`로 같은 continuation을 보낸다.
+- native scheduler는 TP1로 실행했다.
+
+## hint 입장 조건과 상태
+
+- 한 번에 hint 1개, 최대 2,048 tokens를 받는다.
+- 입장 조건: page 64 기준 빈 슬롯 2,112 이상, 그리고 실제 요청·native lookup/load·pending offload가 모두 비어 있을 때. 이미 GPU에 있는 prefix는 건너뛴다.
+- 준비 완료: native 완료와 radix PROBE를 모두 확인한 시점이다.
+- 준비된 prefix는 일반 radix 항목(evictable)으로 남는다. 본 실험은 퇴출이 적은 500ms 구간을 택했고, 세션 단위 pin은 본선에서 다룬다.
+- 읽는 중에 취소·만료·실제 요청이 생기면 discard flag를 세우고 native cancel을 요청한다. ticket과 slot은 native Future가 끝난 뒤 돌려준다. 시작한 전송은 끝까지 진행된다. 실제 요청은 정책 대기열 대신 scheduler 경로로 바로 간다.
+- 준비 뒤 TTL이 끝나거나 다른 prefix가 도착하면 정책 metadata만 정리하고, 공유 radix의 KV는 그대로 둔다. 따라서 TTL은 정책 ticket의 유효기간이다. KV는 정상 native prefix key가 일치할 때만 재사용된다.
+
+## 실험 절차
+
+1. **기능 확인(attempt2).** A를 생성하고 pressure로 외부에 밀어낸 뒤, Linker ON native JIT와 hint를 비교했다. hint의 native publish와 probe를 확인한 다음 돌아오는 요청을 보내, 도착 전 GPU 상주와 중복 복구 0을 확인했다.
+2. **고정 500ms 비교.** seed마다 새 서버와 master에서 같은 초기 A, GPU hot 상태, pressure bank 3개, warm-up 복구, 같은 pressure를 재생한다. 두 조건 모두 Linker ON DRAM, `load_mode=prefetch`, `prefetch_policy=wait_complete`를 쓴다(기본 `layer_wise`와의 비교는 [E1](../e1/README.md)). t0에 no-op poll 또는 hint를 보내고, t0+400ms에 두 조건 모두 poll과 metrics를 기록한다. 실제 continuation은 준비 여부와 관계없이 t0+500ms에 보낸다. 복구 대상은 A의 이전 입력 2,049 tokens 중 page에 맞춘 2,048 tokens다. 다음 요청은 이전 입력, 관측한 출력, 새 테스트 token으로 만든다. 두 조건의 도착 전·후 counter, device hit, prompt와 출력, 도착 전 timestamp, client offset, hint 전 빈 슬롯을 비교한다.
+3. **실패 경우 검사.** 중복, 취소와 drain, 짧은 TTL, prefix 불일치, demand 겹침을 실제 GPU 제어 경로에서 확인하고, 정책 unit test는 따로 실행한다.
+
+## 범위
+
+RTX 3080 GDDR6X, Qwen3-0.6B, GPU L1 8,192 slots, localhost Mooncake DRAM, 단일 host TP1에서, 같은 prefix의 hint가 일찍 오는 이상적인 조건으로 기능과 지연을 잰 microbenchmark다. 복구량 2,048은 논리 token 수다. 물리 SSD와 분산 저장소 전송, 네트워크, 공식 Weka 처리량, 도착과 재사용 예측의 정확도, 실제 요청과 경쟁할 때의 손익은 [P4](../p4/REPORT.md)와 본선에서 다룬다.
+
+## 관련 구현 (2027-01-01 확인)
+
+- [SGLang #54180](https://github.com/sgl-project/sglang/pull/54180): 현재 PR 설명은 도구 호출 중 외부 backend의 KV를 SSD→DRAM으로 올리는 기능이다. 초기의 GPU PIN과 scheduler 변경은 현재 설명에서 빠졌고, GPU 할당과 스케줄링은 원래 경로를 따른다. RFC 댓글과 PR의 실제 수정 범위를 구분해 읽었다.
+- [SGLang #45189](https://github.com/sgl-project/sglang/issues/45189): session-aware orchestrator의 RFC와 관련 테스트, PR 링크가 있다. 고정 commit의 기능은 코드로 확인했다.
+- [SGLang #56242](https://github.com/sgl-project/sglang/pull/56242): owned load는 이미 도착해 대기 중인 요청의 device slot을 예약하고 forward 전에 복구한다. 요청 전 hint와는 시작 시점이 다르고, 본선에서 공정하게 비교할 기준선이다. 확인한 날 기준으로 open 상태인 PR이다.
+- [Dynamo #17755](https://github.com/ai-dynamo/dynamo/issues/17755): 미래 inference를 위해 worker의 radix를 미리 데우는 RFC다. P3는 고정 SGLang 코드에서 hint 수신, slot 안전, 요청 경로의 읽기 제거를 직접 확인한 실험이다.
